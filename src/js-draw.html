@@ -3,7 +3,7 @@
 function draw(d) {
   D = d;
   const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const opts = evs.map(e => `<option value="${e.nom}">${e.nom} (${e.date || 'Sans date'})</option>`).join('');
+  const opts = evs.map(e => `<option value="${e.nom}">${e.nom}</option>`).join('');
   const pS = $('sEvt').value, pF = $('fEvt').value;
   $('sEvt').innerHTML = opts;
   $('fEvt').innerHTML = '<option value="ALL">Tous les événements</option><option value="Vente ponctuelle">💵 Ventes ponctuelles</option>' + opts;
@@ -95,41 +95,55 @@ function draw(d) {
 
   $('tInv').innerHTML = invTab.map(x => {
     const qteColor = x.qte === 0 ? 'text-danger' : (x.qte <= 2 ? 'text-warning' : '');
+    const safeNom = String(x.nom).replace(/'/g, "\\'");
+    const safeCat = String(x.cat || 'Autres').replace(/'/g, "\\'");
     return `
-      <tr>
-        <td><div>${x.nom}</div><small class="text-muted">${x.cat || 'Autres'}</small></td>
-        <td class="text-nowrap">
-          <div class="d-inline-flex align-items-center">
-            <button class="btn btn-sm btn-outline-secondary p-0" style="width: 26px; height: 26px;" ${x.qte <= 0 ? 'disabled' : ''} onclick="adjQte(${x.id}, -1)">−</button>
-            <span class="fw-bold text-center ${qteColor}" style="min-width: 32px;">${x.qte}</span>
-            <button class="btn btn-sm btn-outline-secondary p-0" style="width: 26px; height: 26px;" onclick="adjQte(${x.id}, 1)">+</button>
+      <div class="list-group-item px-0 py-2">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <span class="fw-bold">${x.nom}</span>
+          <span class="fw-bold brand-color ms-2 text-nowrap">${x.prix} $</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <small class="text-muted">${x.cat || 'Autres'}</small>
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <div class="d-inline-flex align-items-center">
+              <button class="btn btn-sm btn-outline-secondary p-0" style="width: 28px; height: 28px;" ${x.qte <= 0 ? 'disabled' : ''} onclick="adjQte(${x.id}, -1)">−</button>
+              <span class="fw-bold text-center ${qteColor}" style="min-width: 30px;">${x.qte}</span>
+              <button class="btn btn-sm btn-outline-secondary p-0" style="width: 28px; height: 28px;" onclick="adjQte(${x.id}, 1)">+</button>
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Comptant')" title="Vente Comptant">💵</button>
+              <button class="btn btn-outline-primary" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Interac')" title="Vente Interac">📱</button>
+              <button class="btn btn-outline-secondary" onclick="openEditArt(${x.id},'${safeNom}',${x.qte},${x.prix},'${safeCat}')" title="Modifier">✏️</button>
+              <button class="btn btn-outline-danger" onclick="delA(${x.id},'${safeNom}')" title="Supprimer">🗑️</button>
+            </div>
           </div>
-        </td>
-        <td>${x.prix} $</td>
-        <td class="text-end text-nowrap">
-          <button class="btn btn-sm btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Comptant')" title="Vente ponctuelle Comptant">💵</button>
-          <button class="btn btn-sm btn-outline-primary" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Interac')" title="Vente ponctuelle Interac">📱</button>
-          <button class="btn btn-sm btn-outline-secondary" onclick="openEditArt(${x.id},'${String(x.nom).replace(/'/g, "\\'")}',${x.qte},${x.prix},'${String(x.cat || 'Autres').replace(/'/g, "\\'")}')" title="Modifier">✏️</button>
-          <button class="btn btn-sm btn-outline-danger" onclick="delA(${x.id},'${String(x.nom).replace(/'/g, "\\'")}')" title="Supprimer">🗑️</button>
-        </td>
-      </tr>
+        </div>
+      </div>
     `;
-  }).join('') || '<tr><td colspan="4" class="text-muted">Aucun article trouvé</td></tr>';
+  }).join('') || '<div class="text-muted py-2">Aucun article trouvé</div>';
+
 }
 
 function drawM() {
   const list = (D.ventes || []).filter(x => x.evenement === $('sEvt').value);
   $('tMarcheVentes').innerHTML = [...list].reverse().map(x => {
     const iconPay = x.paiement === 'Interac' ? '📱' : '💵';
+    const safeEvt = String(x.evenement).replace(/'/g, "\\'");
+    const safeArt = String(x.article).replace(/'/g, "\\'");
     return `
-      <tr>
-        <td><small>${x.date}</small></td>
-        <td>${x.article} <span title="${x.paiement || 'Comptant'}">${iconPay}</span></td>
-        <td>${x.prix} $</td>
-        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
-      </tr>
+      <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center gap-2">
+        <div style="min-width: 0;">
+          <div class="fw-bold text-truncate">${x.article}</div>
+          <small class="text-muted">${x.date} &bull; ${iconPay} ${x.paiement || 'Comptant'}</small>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <span class="fw-bold brand-color text-nowrap">${x.prix}&nbsp;$</span>
+          <button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${safeEvt}', '${safeArt}')" title="Annuler la vente">🗑️</button>
+        </div>
+      </div>
     `;
-  }).join('') || '<tr><td colspan="4" class="text-muted">Aucune vente pour cet événement</td></tr>';
+  }).join('') || '<div class="text-muted small py-2">Aucune vente pour cet événement</div>';
 }
 
 function drawV() {

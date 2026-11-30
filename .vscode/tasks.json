@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🚀 Déployer App",
+      "type": "shell",
+      "command": "./deploy.sh \"${input:commitMsg}\"",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "commitMsg",
+      "type": "promptString",
+      "description": "Message de déploiement :",
+      "default": "Mise à jour"
+    }
+  ]
+}

@@ -11,13 +11,20 @@
     <span class="fw-bold brand-color">Chargement en cours...</span>
   </div>
 
-  <h3 class="brand-color fw-bold mb-3">🧵 Création Couture de Carole</h3>
-
-  <ul class="nav nav-pills mb-3 gap-2">
-    <li class="nav-item"><button class="nav-link active" onclick="go('m', this)">🎄 Marché</button></li>
-    <li class="nav-item"><button class="nav-link" onclick="go('v', this)">📊 Ventes</button></li>
-    <li class="nav-item"><button class="nav-link" onclick="go('i', this)">📦 Inventaire</button></li>
-  </ul>
+  <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mb-3">
+    <h5 class="brand-color fw-bold mb-0 text-truncate" style="min-width: 0;">🧵 Couture de Carole</h5>
+    <ul class="nav nav-pills flex-nowrap gap-1 mb-0 flex-shrink-0" style="position: relative; z-index: 10;">
+      <li class="nav-item">
+        <button type="button" class="nav-link active btn-sm py-1 px-2 text-nowrap" onclick="go('m', this)">🎄 Marché</button>
+      </li>
+      <li class="nav-item">
+        <button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('v', this)">📊 Ventes</button>
+      </li>
+      <li class="nav-item">
+        <button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('i', this)">📦 Inventaire</button>
+      </li>
+    </ul>
+  </div>
 
   <!-- SECTION MARCHÉ -->
   <div id="m" class="sec">
@@ -27,10 +34,16 @@
           <label class="form-label fw-bold mb-0">Événement en cours :</label>
           <button class="btn btn-sm btn-brand" data-bs-toggle="modal" data-bs-target="#modalNewEvt">+ Nouveau</button>
         </div>
-        <div class="input-group">
-          <select id="sEvt" class="form-select" onchange="syncD(); drawM();"></select>
-          <input type="date" id="eDate" class="form-control" style="max-width: 150px;">
-          <button class="btn btn-outline-secondary" onclick="upD()">Modifier date</button>
+        <div class="row g-2">
+          <div class="col-12 col-sm-6">
+            <select id="sEvt" class="form-select" onchange="syncD(); drawM();"></select>
+          </div>
+          <div class="col-7 col-sm-3">
+            <input type="date" id="eDate" class="form-control">
+          </div>
+          <div class="col-5 col-sm-3">
+            <button class="btn btn-outline-secondary w-100 text-nowrap" onclick="upD()">Modifier date</button>
+          </div>
         </div>
       </div>
     </div>
@@ -42,10 +55,12 @@
           <input id="searchMarche" class="form-control border-start-0" placeholder="Chercher un article..." oninput="draw(D)">
           <button class="btn btn-outline-secondary" onclick="$('searchMarche').value=''; draw(D)">✕</button>
         </div>
+
         <div class="form-check form-switch mb-3">
           <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="draw(D)" checked>
           <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés (Reste : 0)</label>
         </div>
+
         <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
 
         <!-- MODE DE PAIEMENT ACTIF -->
@@ -63,12 +78,7 @@
         
         <hr class="my-4">
         <h5 class="brand-color mb-3">Dernières ventes (cet événement)</h5>
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle">
-            <thead class="table-light"><tr><th>Heure / Date</th><th>Article</th><th>Prix</th><th></th></tr></thead>
-            <tbody id="tMarcheVentes"></tbody>
-          </table>
-        </div>
+        <div id="tMarcheVentes" class="list-group list-group-flush"></div>
       </div>
     </div>
   </div>
@@ -183,12 +193,9 @@
         <!-- BOUTONS DE FILTRE PAR CATÉGORIE (INVENTAIRE) -->
         <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-3"></div>
 
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle">
-            <thead class="table-light"><tr><th>Article</th><th>Qté</th><th>Prix</th><th class="text-end">Actions</th></tr></thead>
-            <tbody id="tInv"></tbody>
-          </table>
-        </div>
+        <!-- LISTE D'INVENTAIRE ADAPTÉE MOBILE -->
+        <div id="tInv" class="list-group list-group-flush"></div>
+
       </div>
     </div>
   </div>
