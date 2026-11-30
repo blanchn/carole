@@ -145,14 +145,57 @@ function addCat() {
 }
 
 function delCat(nom) {
-  askConfirm('Supprimer la catégorie', `Retirer "${nom}" de la liste des catégories ? (Les articles existants resteront dans l'inventaire)`, () => {
+  askConfirm('Supprimer la catégorie', `Retirer "${nom}" ? Les articles de cette catégorie seront conservés et classés sous "Autres".`, () => {
     D.categories = (D.categories || []).filter(c => c !== nom);
+    (D.inventaire || []).forEach(item => {
+      if (item.cat === nom) item.cat = 'Autres';
+    });
     if (activeCat === nom) activeCat = 'ALL';
     if (activeCatInv === nom) activeCatInv = 'ALL';
     if ($('aCat')) $('aCat').innerHTML = '';
     draw(D);
     bgSave('supprimerCategorie', nom);
   });
+}
+
+function startRenameCat(idx, ancienNom) {
+  const row = $(`cat-row-${idx}`);
+  if (!row) return;
+  const safeOld = String(ancienNom).replace(/'/g, "\\'");
+  const safeVal = String(ancienNom).replace(/"/g, '&quot;');
+
+  row.innerHTML = `
+    <input id="cat-input-${idx}" class="form-control form-control-sm" value="${safeVal}" onkeydown="if(event.key==='Enter') confirmRenameCat(${idx}, '${safeOld}')">
+    <div class="d-flex gap-1">
+      <button class="btn btn-sm btn-success" onclick="confirmRenameCat(${idx}, '${safeOld}')" title="Valider">✅</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="draw(D)" title="Annuler">✕</button>
+    </div>
+  `;
+
+  const inp = $(`cat-input-${idx}`);
+  if (inp) { inp.focus(); inp.select(); }
+}
+
+function confirmRenameCat(idx, ancienNom) {
+  const inp = $(`cat-input-${idx}`);
+  if (!inp) return;
+  const newClean = inp.value.trim();
+  if (!newClean || newClean === ancienNom) {
+    draw(D);
+    return;
+  }
+
+  D.categories = (D.categories || []).map(c => (c === ancienNom ? newClean : c));
+  (D.inventaire || []).forEach(item => {
+    if (item.cat === ancienNom) item.cat = newClean;
+  });
+
+  if (activeCat === ancienNom) activeCat = newClean;
+  if (activeCatInv === ancienNom) activeCatInv = newClean;
+  if ($('aCat')) $('aCat').innerHTML = '';
+
+  draw(D);
+  bgSave('renommerCategorie', ancienNom, newClean);
 }
 
 function printSheet() {

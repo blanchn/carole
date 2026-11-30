@@ -1,4 +1,5 @@
 <script>
+
 function draw(d) {
   D = d;
   const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -17,7 +18,10 @@ function draw(d) {
   }
   syncD(); drawM(); drawV();
 
-  const cats = d.categories && d.categories.length ? d.categories : ['Autres'];
+  const stripEmoji = s => String(s || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const cats = [...(d.categories && d.categories.length ? d.categories : ['Autres'])].sort((a, b) =>
+    stripEmoji(a).localeCompare(stripEmoji(b), 'fr', { sensitivity: 'base' })
+  );
   const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('') + (cats.includes('Autres') ? '' : '<option value="Autres">Autres</option>');
 
   // Synchronise les menus déroulants (Ajout et Édition)
@@ -26,12 +30,18 @@ function draw(d) {
 
   // Liste dans la modale de gestion des catégories
   if ($('catListModal')) {
-    $('catListModal').innerHTML = cats.map(c => `
-      <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-        <span>${c}</span>
-        <button class="btn btn-sm btn-outline-danger" onclick="delCat('${String(c).replace(/'/g, "\\'")}')">🗑️</button>
-      </li>
-    `).join('') || '<li class="list-group-item text-muted">Aucune catégorie</li>';
+    $('catListModal').innerHTML = cats.map((c, idx) => {
+      const safeCat = String(c).replace(/'/g, "\\'");
+      return `
+        <li id="cat-row-${idx}" class="list-group-item d-flex justify-content-between align-items-center px-0 gap-2">
+          <span>${c}</span>
+          <div class="d-flex gap-1">
+            <button class="btn btn-sm btn-outline-secondary" onclick="startRenameCat(${idx}, '${safeCat}')" title="Renommer">✏️</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="delCat('${safeCat}')" title="Supprimer">🗑️</button>
+          </div>
+        </li>
+      `;
+    }).join('') || '<li class="list-group-item text-muted">Aucune catégorie</li>';
   }
 
   // Boutons pilules de catégories sur le Marché et dans l'Inventaire
@@ -117,12 +127,81 @@ function drawM() {
 }
 
 function drawV() {
-  const f = $('fEvt').value, list = f === 'ALL' ? (D.ventes || []) : (D.ventes || []).filter(x => x.evenement === f);
+  const allVentes = D.ventes || [];
+
+  // 1. Remplir le sélecteur d'années dynamiquement (ex: 2026, 2025...)
+  const years = [...new Set(allVentes.map(x => String(x.date).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+  const curYear = String(new Date().getFullYear());
+  if (!years.includes(curYear)) years.unshift(curYear);
+
+  if ($('fYear')) {
+    const prevY = $('fYear').value || curYear;
+    $('fYear').innerHTML = '<option value="ALL">Toutes</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+    $('fYear').value = (prevY === 'ALL' || years.includes(prevY)) ? prevY : curYear;
+  }
+
+  const selYear = $('fYear') ? $('fYear').value : 'ALL';
+  const selEvt = $('fEvt') ? $('fEvt').value : 'ALL';
+
+  // Filtrage par année puis par événement
+  const listYear = selYear === 'ALL' ? allVentes : allVentes.filter(x => String(x.date).startsWith(selYear));
+  const list = selEvt === 'ALL' ? listYear : listYear.filter(x => x.evenement === selEvt);
+
+  // 2. KPIs (Total ventes, Articles vendus, Valeur totale du stock actuel à l'atelier)
   $('kTot').innerText = list.reduce((s, x) => s + x.prix, 0) + ' $';
   $('kCnt').innerText = list.length;
+  const stockVal = (D.inventaire || []).reduce((s, x) => s + ((Number(x.qte) || 0) * (Number(x.prix) || 0)), 0);
+  if ($('kStockVal')) $('kStockVal').innerText = stockVal + ' $';
+
+  // 3. Agrégation par article (pour Top 5 et tableau Par article)
   const m = {};
-  list.forEach(x => { m[x.article] = m[x.article] || { q: 0, t: 0 }; m[x.article].q++; m[x.article].t += x.prix; });
-  $('tRes').innerHTML = Object.keys(m).sort((a, b) => m[b].t - m[a].t).map(k => `<tr><td>${k}</td><td>${m[k].q}</td><td>${m[k].t} $</td></tr>`).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+  list.forEach(x => {
+    m[x.article] = m[x.article] || { q: 0, t: 0 };
+    m[x.article].q++;
+    m[x.article].t += x.prix;
+  });
+  const sortedArts = Object.keys(m).sort((a, b) => m[b].t - m[a].t);
+
+  // Top 5 avec barres visuelles
+  if ($('tTop5')) {
+    const top5 = sortedArts.slice(0, 5);
+    const maxRev = top5.length ? m[top5[0]].t : 1;
+    $('tTop5').innerHTML = top5.map((k, idx) => {
+      const pct = Math.round((m[k].t / maxRev) * 100);
+      return `
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span><b>#${idx + 1}</b> ${k} <span class="text-muted">(${m[k].q} vendus)</span></span>
+            <span class="fw-bold brand-color">${m[k].t} $</span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar" style="width: ${pct}%; background-color: #8b3a62;"></div>
+          </div>
+        </div>
+      `;
+    }).join('') || '<div class="text-muted small">Aucune vente pour cette période</div>';
+  }
+
+  // 4. Comparatif par événement (sur toute l'année sélectionnée)
+  if ($('tByEvt')) {
+    const byE = {};
+    listYear.forEach(x => {
+      byE[x.evenement] = byE[x.evenement] || { q: 0, t: 0 };
+      byE[x.evenement].q++;
+      byE[x.evenement].t += x.prix;
+    });
+    const sortedEvts = Object.keys(byE).sort((a, b) => byE[b].t - byE[a].t);
+    $('tByEvt').innerHTML = sortedEvts.map(e => `
+      <tr>
+        <td>${e}</td>
+        <td class="text-center">${byE[e].q}</td>
+        <td class="text-end fw-bold">${byE[e].t} $</td>
+      </tr>
+    `).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+  }
+
+  // 5. Tableaux détaillés existants
+  $('tRes').innerHTML = sortedArts.map(k => `<tr><td>${k}</td><td>${m[k].q}</td><td>${m[k].t} $</td></tr>`).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
   $('tDet').innerHTML = [...list].reverse().map(x => `
     <tr>
       <td><small>${x.date}</small></td><td>${x.evenement}</td><td>${x.article}</td><td>${x.prix} $</td>
@@ -130,4 +209,5 @@ function drawV() {
     </tr>
   `).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';
 }
+
 </script>
