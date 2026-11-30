@@ -47,6 +47,18 @@
           <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés (Reste : 0)</label>
         </div>
         <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+        <!-- MODE DE PAIEMENT ACTIF -->
+        <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3 border">
+          <span class="small fw-bold text-muted">Paiement :</span>
+          <div class="btn-group btn-group-sm" role="group">
+            <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
+            <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
+            <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
+            <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
+          </div>
+        </div>
+
         <div id="grid" class="grid">Chargement...</div>
         
         <hr class="my-4">
@@ -75,10 +87,14 @@
             <select id="fEvt" class="form-select" onchange="drawV()"></select>
           </div>
         </div>
-        <div class="row g-2 text-center">
+        <div class="row g-2 text-center mb-2">
           <div class="col-4"><div class="kpi-box">Ventes<b id="kTot">0 $</b></div></div>
           <div class="col-4"><div class="kpi-box">Articles<b id="kCnt">0</b></div></div>
           <div class="col-4"><div class="kpi-box">Valeur Stock<b id="kStockVal">0 $</b></div></div>
+        </div>
+        <div class="row g-2 text-center">
+          <div class="col-6"><div class="kpi-box" style="background:#f1f8f4;">💵 Comptant<b id="kCash" class="text-success">0 $</b></div></div>
+          <div class="col-6"><div class="kpi-box" style="background:#f0f6fc;">📱 Interac<b id="kInterac" class="text-primary">0 $</b></div></div>
         </div>
       </div>
     </div>

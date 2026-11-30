@@ -32,7 +32,7 @@ function getData() {
 
   const inv = ss.getSheetByName('Inventaire').getRange('A2:E500').getValues();
   const evt = getEvtSheet(ss).getRange('A2:B200').getValues();
-  const vnt = ss.getSheetByName('Ventes').getRange('A2:D1000').getValues();
+  const vnt = ss.getSheetByName('Ventes').getRange('A2:E1000').getValues();
   const catSheet = getCatSheet(ss);
   const catRaw = catSheet ? catSheet.getRange('A2:A100').getValues() : [];
 
@@ -68,7 +68,7 @@ function getData() {
     });
   }
 
-  const ventes = [];
+const ventes = [];
   for (let i = 0; i < vnt.length; i++) {
     const r = vnt.at(i);
     if (!r.at(0)) break;
@@ -77,7 +77,8 @@ function getData() {
       date: r.at(0) instanceof Date ? Utilities.formatDate(r.at(0), tz, 'yyyy-MM-dd HH:mm') : String(r.at(0) || ''),
       evenement: String(r.at(1) || ''),
       article: String(r.at(2) || ''),
-      prix: Number(r.at(3)) || 0
+      prix: Number(r.at(3)) || 0,
+      paiement: String(r.at(4) || 'Comptant').trim()
     });
   }
 

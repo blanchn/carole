@@ -107,7 +107,8 @@ function draw(d) {
         </td>
         <td>${x.prix} $</td>
         <td class="text-end text-nowrap">
-          <button class="btn btn-sm btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id})" title="Vente ponctuelle">💵</button>
+          <button class="btn btn-sm btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Comptant')" title="Vente ponctuelle Comptant">💵</button>
+          <button class="btn btn-sm btn-outline-primary" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Interac')" title="Vente ponctuelle Interac">📱</button>
           <button class="btn btn-sm btn-outline-secondary" onclick="openEditArt(${x.id},'${String(x.nom).replace(/'/g, "\\'")}',${x.qte},${x.prix},'${String(x.cat || 'Autres').replace(/'/g, "\\'")}')" title="Modifier">✏️</button>
           <button class="btn btn-sm btn-outline-danger" onclick="delA(${x.id},'${String(x.nom).replace(/'/g, "\\'")}')" title="Supprimer">🗑️</button>
         </td>
@@ -118,12 +119,17 @@ function draw(d) {
 
 function drawM() {
   const list = (D.ventes || []).filter(x => x.evenement === $('sEvt').value);
-  $('tMarcheVentes').innerHTML = [...list].reverse().map(x => `
-    <tr>
-      <td><small>${x.date}</small></td><td>${x.article}</td><td>${x.prix} $</td>
-      <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
-    </tr>
-  `).join('') || '<tr><td colspan="4" class="text-muted">Aucune vente pour cet événement</td></tr>';
+  $('tMarcheVentes').innerHTML = [...list].reverse().map(x => {
+    const iconPay = x.paiement === 'Interac' ? '📱' : '💵';
+    return `
+      <tr>
+        <td><small>${x.date}</small></td>
+        <td>${x.article} <span title="${x.paiement || 'Comptant'}">${iconPay}</span></td>
+        <td>${x.prix} $</td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="4" class="text-muted">Aucune vente pour cet événement</td></tr>';
 }
 
 function drawV() {
@@ -149,6 +155,12 @@ function drawV() {
 
   // 2. KPIs (Total ventes, Articles vendus, Valeur totale du stock actuel à l'atelier)
   $('kTot').innerText = list.reduce((s, x) => s + x.prix, 0) + ' $';
+
+  const totCash = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + x.prix, 0);
+  const totInterac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + x.prix, 0);
+  if ($('kCash')) $('kCash').innerText = totCash + ' $';
+  if ($('kInterac')) $('kInterac').innerText = totInterac + ' $';
+
   $('kCnt').innerText = list.length;
   const stockVal = (D.inventaire || []).reduce((s, x) => s + ((Number(x.qte) || 0) * (Number(x.prix) || 0)), 0);
   if ($('kStockVal')) $('kStockVal').innerText = stockVal + ' $';
@@ -202,12 +214,18 @@ function drawV() {
 
   // 5. Tableaux détaillés existants
   $('tRes').innerHTML = sortedArts.map(k => `<tr><td>${k}</td><td>${m[k].q}</td><td>${m[k].t} $</td></tr>`).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
-  $('tDet').innerHTML = [...list].reverse().map(x => `
-    <tr>
-      <td><small>${x.date}</small></td><td>${x.evenement}</td><td>${x.article}</td><td>${x.prix} $</td>
-      <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
-    </tr>
-  `).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';
+  $('tDet').innerHTML = [...list].reverse().map(x => {
+    const iconPay = x.paiement === 'Interac' ? '📱' : '💵';
+    return `
+      <tr>
+        <td><small>${x.date}</small></td>
+        <td>${x.evenement}</td>
+        <td>${x.article} <span title="${x.paiement || 'Comptant'}">${iconPay}</span></td>
+        <td>${x.prix} $</td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';
 }
 
 </script>

@@ -1,4 +1,7 @@
 <script>
+
+const getPayMode = () => ($('payInterac') && $('payInterac').checked) ? 'Interac' : 'Comptant';
+
 function vend(id) {
   const evt = $('sEvt').value;
   if (!evt) return;
@@ -6,10 +9,11 @@ function vend(id) {
   if (!item || item.qte <= 0) return;
 
   const dateStr = nowStr();
+  const pay = getPayMode();
   item.qte -= 1;
-  D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix });
+  D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix, paiement: pay });
   draw(D);
-  bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix);
+  bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix, pay);
 }
 
 function adjQte(id, delta) {
@@ -23,18 +27,23 @@ function adjQte(id, delta) {
   bgSave('modifierArticle', id, item.nom, newQte, item.prix, item.cat);
 }
 
-function vendDirect(id) {
+function vendDirect(id, payMode) {
   const item = D.inventaire.find(x => x.id == id);
   if (!item || item.qte <= 0) return;
 
-  askConfirm('Vente ponctuelle', `Enregistrer la vente de 1 "${item.nom}" (${item.prix} $) hors événement ?`, () => {
-    const dateStr = nowStr();
-    const evt = 'Vente ponctuelle';
-    item.qte -= 1;
-    D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix });
-    draw(D);
-    bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix);
-  });
+  const pay = payMode || 'Comptant';
+  askConfirm(
+    `Vente ponctuelle (${pay})`,
+    `Enregistrer la vente de 1 "${item.nom}" (${item.prix} $) payé par ${pay} ?`,
+    () => {
+      const dateStr = nowStr();
+      const evt = 'Vente ponctuelle';
+      item.qte -= 1;
+      D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix, paiement: pay });
+      draw(D);
+      bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix, pay);
+    }
+  );
 }
 
 function undoV(dateStr, evt, art) {

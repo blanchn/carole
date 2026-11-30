@@ -15,7 +15,7 @@ function modifierDateEvenement(nom, date) {
   }
 }
 
-function enregistrerVente(dateStr, evt, id, nomArticle, prix) {
+function enregistrerVente(dateStr, evt, id, nomArticle, prix, paiement) {
   const ss = getSS();
   const sInv = ss.getSheetByName('Inventaire');
   const d = sInv.getRange('A2:C500').getValues();
@@ -24,7 +24,13 @@ function enregistrerVente(dateStr, evt, id, nomArticle, prix) {
     if (!r.at(0)) break;
     if (String(r.at(0)) === String(id) && Number(r.at(2)) > 0) {
       sInv.getRange(i + 2, 3).setValue(Number(r.at(2)) - 1);
-      ss.getSheetByName('Ventes').appendRow([String(dateStr), String(evt), String(nomArticle), Number(prix)]);
+      ss.getSheetByName('Ventes').appendRow([
+        String(dateStr),
+        String(evt),
+        String(nomArticle),
+        Number(prix),
+        String(paiement || 'Comptant')
+      ]);
       break;
     }
   }
