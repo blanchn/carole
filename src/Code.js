@@ -1,9 +1,6 @@
-const SHEET_ID = '1QleXnI-SSM3nKTwIsPMhML8Ew2KrDViPInCJ9ZLsVTY';
-
 function getSS() {
-  return SHEET_ID !== '1QleXnI-SSM3nKTwIsPMhML8Ew2KrDViPInCJ9ZLsVTY'
-    ? SpreadsheetApp.openById(SHEET_ID)
-    : SpreadsheetApp.getActiveSpreadsheet();
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
 function doGet() {
