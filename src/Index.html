@@ -2,26 +2,16 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1">
-
-  <!-- ICÔNE D'APPLICATION & MODE PLEIN ÉCRAN (iOS / Android) -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Couture Carole">
-  <meta name="theme-color" content="#8b3a62">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238b3a62'/><text x='50' y='70' font-size='60' text-anchor='middle'>🧵</text></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238b3a62'/><text x='50' y='70' font-size='60' text-anchor='middle'>🧵</text></svg>">
-
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <?!= include('Stylesheet'); ?>
 </head>
 <body class="container py-3" style="max-width: 800px;">
-  <h3 class="brand-color fw-bold mb-3">🧵 Création Couture de Carole</h3>
-
-  <!-- ÉCRAN DE CHARGEMENT (SABLIER) -->
   <div id="loader" class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center" style="background: rgba(255,255,255,0.85); z-index: 2000;">
     <div class="spinner-border mb-2" style="color: #8b3a62; width: 3rem; height: 3rem;" role="status"></div>
     <span class="fw-bold brand-color">Chargement en cours...</span>
   </div>
+
+  <h3 class="brand-color fw-bold mb-3">🧵 Création Couture de Carole</h3>
 
   <ul class="nav nav-pills mb-3 gap-2">
     <li class="nav-item"><button class="nav-link active" onclick="go('m', this)">🎄 Marché</button></li>
@@ -52,12 +42,11 @@
           <input id="searchMarche" class="form-control border-start-0" placeholder="Chercher un article..." oninput="draw(D)">
           <button class="btn btn-outline-secondary" onclick="$('searchMarche').value=''; draw(D)">✕</button>
         </div>
-
         <div class="form-check form-switch mb-3">
           <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="draw(D)" checked>
           <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés (Reste : 0)</label>
         </div>
-
+        <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
         <div id="grid" class="grid">Chargement...</div>
         
         <hr class="my-4">
@@ -83,14 +72,12 @@
         </div>
       </div>
     </div>
-
     <div class="card shadow-sm mb-3">
       <div class="card-body">
         <h5 class="brand-color">Par article</h5>
         <table class="table table-sm"><thead class="table-light"><tr><th>Article</th><th>Qté</th><th>Total</th></tr></thead><tbody id="tRes"></tbody></table>
       </div>
     </div>
-
     <div class="card shadow-sm">
       <div class="card-body">
         <h5 class="brand-color">Détail complet</h5>
@@ -109,10 +96,11 @@
     <div class="card shadow-sm mb-3">
       <div class="card-body">
         <div class="row g-2">
-          <div class="col-12 col-sm-5"><input id="aNom" class="form-control" placeholder="Nom de l'article"></div>
+          <div class="col-12 col-sm-4"><input id="aNom" class="form-control" placeholder="Nom de l'article"></div>
+          <div class="col-12 col-sm-3"><select id="aCat" class="form-select"></select></div>
           <div class="col-6 col-sm-2"><input id="aQte" type="number" class="form-control" placeholder="Qté"></div>
-          <div class="col-6 col-sm-2"><input id="aPrx" type="number" class="form-control" placeholder="Prix $"></div>
-          <div class="col-12 col-sm-3"><button class="btn btn-brand w-100" onclick="addA()">Ajouter</button></div>
+          <div class="col-6 col-sm-1"><input id="aPrx" type="number" class="form-control" placeholder="$"></div>
+          <div class="col-12 col-sm-2"><button class="btn btn-brand w-100" onclick="addA()">Ajouter</button></div>
         </div>
       </div>
     </div>
@@ -121,11 +109,12 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <h5 class="brand-color mb-0">Stock actuel</h5>
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center flex-wrap gap-2">
             <span class="badge rounded-pill" style="background-color: #8b3a62; font-size: 0.85rem;">
               <span id="invTotalTypes">0</span> modèles (<span id="invTotalUnits">0</span> en stock)
             </span>
-            <button class="btn btn-sm btn-outline-dark" onclick="printSheet()" title="Imprimer ou enregistrer en PDF">🖨️ Fiche PDF</button>
+            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️ Catégories</button>
+            <button class="btn btn-sm btn-outline-dark" onclick="printSheet()">🖨️ Fiche PDF</button>
           </div>
         </div>
 
@@ -140,6 +129,9 @@
           <label class="form-check-label small text-muted" for="filterLowStock">Afficher uniquement le stock faible / épuisé (≤ 2)</label>
         </div>
 
+        <!-- BOUTONS DE FILTRE PAR CATÉGORIE (INVENTAIRE) -->
+        <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-3"></div>
+
         <div class="table-responsive">
           <table class="table table-sm table-hover align-middle">
             <thead class="table-light"><tr><th>Article</th><th>Qté</th><th>Prix</th><th class="text-end">Actions</th></tr></thead>
@@ -150,74 +142,11 @@
     </div>
   </div>
 
-  <!-- MODALE 1 : MODIFIER UN ARTICLE -->
-  <div class="modal fade" id="modalEdit" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title brand-color">Modifier l'article</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="editId">
-          <div class="mb-2"><label class="form-label">Nom</label><input id="editNom" class="form-control"></div>
-          <div class="mb-2"><label class="form-label">Quantité</label><input id="editQte" type="number" class="form-control"></div>
-          <div class="mb-2"><label class="form-label">Prix ($)</label><input id="editPrx" type="number" class="form-control"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-          <button type="button" class="btn btn-brand" onclick="saveEditArt()">Enregistrer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE 2 : CONFIRMATION (SUPPRESSION ARTICLE OU ANNULATION VENTE) -->
-  <div class="modal fade" id="modalConfirm" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="confirmTitle">Confirmation</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body" id="confirmMsg"></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Non</button>
-          <button type="button" class="btn btn-danger" id="confirmBtn">Oui, confirmer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE 3 : NOUVEL ÉVÉNEMENT -->
-  <div class="modal fade" id="modalNewEvt" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title brand-color">Nouvel événement</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label">Nom du marché</label>
-            <input id="nEvt" class="form-control" placeholder="Ex: Marché de Noël...">
-          </div>
-          <div class="mb-2">
-            <label class="form-label">Date</label>
-            <input type="date" id="nDate" class="form-control">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-          <button type="button" class="btn btn-brand" onclick="addE()">Créer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bootstrap -->
+  <?!= include('modals'); ?>
   <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
-  <?!= include('client-js'); ?>
+  <?!= include('js-state'); ?>
+  <?!= include('js-draw'); ?>
+  <?!= include('js-actions'); ?>
 </body>
 </html>

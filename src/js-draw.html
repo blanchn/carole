@@ -1,0 +1,133 @@
+<script>
+function draw(d) {
+  D = d;
+  const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const opts = evs.map(e => `<option value="${e.nom}">${e.nom} (${e.date || 'Sans date'})</option>`).join('');
+  const pS = $('sEvt').value, pF = $('fEvt').value;
+  $('sEvt').innerHTML = opts;
+  $('fEvt').innerHTML = '<option value="ALL">Tous les événements</option><option value="Vente ponctuelle">💵 Ventes ponctuelles</option>' + opts;
+
+  if (first) {
+    const t = evs.find(e => e.date === today());
+    if (t) { $('sEvt').value = t.nom; $('fEvt').value = t.nom; }
+    first = 0;
+  } else {
+    if (evs.some(e => e.nom === pS)) $('sEvt').value = pS;
+    if (pF === 'ALL' || pF === 'Vente ponctuelle' || evs.some(e => e.nom === pF)) $('fEvt').value = pF;
+  }
+  syncD(); drawM(); drawV();
+
+  const cats = d.categories && d.categories.length ? d.categories : ['Autres'];
+  const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('') + (cats.includes('Autres') ? '' : '<option value="Autres">Autres</option>');
+
+  // Synchronise les menus déroulants (Ajout et Édition)
+  if ($('aCat') && !$('aCat').innerHTML) $('aCat').innerHTML = catOpts;
+  if ($('editCat')) $('editCat').innerHTML = catOpts;
+
+  // Liste dans la modale de gestion des catégories
+  if ($('catListModal')) {
+    $('catListModal').innerHTML = cats.map(c => `
+      <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+        <span>${c}</span>
+        <button class="btn btn-sm btn-outline-danger" onclick="delCat('${String(c).replace(/'/g, "\\'")}')">🗑️</button>
+      </li>
+    `).join('') || '<li class="list-group-item text-muted">Aucune catégorie</li>';
+  }
+
+  // Boutons pilules de catégories sur le Marché et dans l'Inventaire
+  const pills = [{ id: 'ALL', label: 'Tout' }, ...cats.map(c => ({ id: c, label: c }))];
+
+  if ($('catPills')) {
+    $('catPills').innerHTML = pills.map(p => {
+      const isAct = activeCat === p.id;
+      return `<button class="btn btn-sm ${isAct ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCat('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`;
+    }).join('');
+  }
+
+  if ($('catPillsInv')) {
+    $('catPillsInv').innerHTML = pills.map(p => {
+      const isAct = activeCatInv === p.id;
+      return `<button class="btn btn-sm ${isAct ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCatInv('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`;
+    }).join('');
+  }
+
+  const invTrie = [...(d.inventaire || [])].sort((a, b) =>
+    String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' })
+  );
+
+  // Compteurs globaux de l'inventaire
+  if ($('invTotalTypes')) $('invTotalTypes').innerText = invTrie.length;
+  if ($('invTotalUnits')) $('invTotalUnits').innerText = invTrie.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
+
+  // Filtrage Marché (Catégorie + Recherche + Épuisés)
+  const qM = normStr($('searchMarche') ? $('searchMarche').value : '');
+  const hideZero = $('hideOutOfStock') && $('hideOutOfStock').checked;
+  const invMarche = invTrie.filter(x =>
+    (activeCat === 'ALL' || x.cat === activeCat) &&
+    (!hideZero || x.qte > 0) &&
+    (!qM || normStr(x.nom).includes(qM))
+  );
+
+  $('grid').innerHTML = invMarche.map(x => `
+    <button class="item-btn" ${x.qte <= 0 ? 'disabled' : ''} onclick="vend(${x.id})">
+      <b>${x.nom}</b><br>${x.prix} $<br><small class="text-muted">Reste : ${x.qte}</small>
+    </button>
+  `).join('') || '<div class="text-muted">Aucun article dans cette catégorie</div>';
+
+  // Filtrage Inventaire (Catégorie + Recherche + Stock faible <= 2)
+  const qI = normStr($('searchInv') ? $('searchInv').value : '');
+  const onlyLow = $('filterLowStock') && $('filterLowStock').checked;
+  const invTab = invTrie.filter(x =>
+    (activeCatInv === 'ALL' || x.cat === activeCatInv) &&
+    (!onlyLow || x.qte <= 2) &&
+    (!qI || normStr(x.nom).includes(qI))
+  );
+
+  $('tInv').innerHTML = invTab.map(x => {
+    const qteColor = x.qte === 0 ? 'text-danger' : (x.qte <= 2 ? 'text-warning' : '');
+    return `
+      <tr>
+        <td><div>${x.nom}</div><small class="text-muted">${x.cat || 'Autres'}</small></td>
+        <td class="text-nowrap">
+          <div class="d-inline-flex align-items-center">
+            <button class="btn btn-sm btn-outline-secondary p-0" style="width: 26px; height: 26px;" ${x.qte <= 0 ? 'disabled' : ''} onclick="adjQte(${x.id}, -1)">−</button>
+            <span class="fw-bold text-center ${qteColor}" style="min-width: 32px;">${x.qte}</span>
+            <button class="btn btn-sm btn-outline-secondary p-0" style="width: 26px; height: 26px;" onclick="adjQte(${x.id}, 1)">+</button>
+          </div>
+        </td>
+        <td>${x.prix} $</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id})" title="Vente ponctuelle">💵</button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="openEditArt(${x.id},'${String(x.nom).replace(/'/g, "\\'")}',${x.qte},${x.prix},'${String(x.cat || 'Autres').replace(/'/g, "\\'")}')" title="Modifier">✏️</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="delA(${x.id},'${String(x.nom).replace(/'/g, "\\'")}')" title="Supprimer">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="4" class="text-muted">Aucun article trouvé</td></tr>';
+}
+
+function drawM() {
+  const list = (D.ventes || []).filter(x => x.evenement === $('sEvt').value);
+  $('tMarcheVentes').innerHTML = [...list].reverse().map(x => `
+    <tr>
+      <td><small>${x.date}</small></td><td>${x.article}</td><td>${x.prix} $</td>
+      <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" class="text-muted">Aucune vente pour cet événement</td></tr>';
+}
+
+function drawV() {
+  const f = $('fEvt').value, list = f === 'ALL' ? (D.ventes || []) : (D.ventes || []).filter(x => x.evenement === f);
+  $('kTot').innerText = list.reduce((s, x) => s + x.prix, 0) + ' $';
+  $('kCnt').innerText = list.length;
+  const m = {};
+  list.forEach(x => { m[x.article] = m[x.article] || { q: 0, t: 0 }; m[x.article].q++; m[x.article].t += x.prix; });
+  $('tRes').innerHTML = Object.keys(m).sort((a, b) => m[b].t - m[a].t).map(k => `<tr><td>${k}</td><td>${m[k].q}</td><td>${m[k].t} $</td></tr>`).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+  $('tDet').innerHTML = [...list].reverse().map(x => `
+    <tr>
+      <td><small>${x.date}</small></td><td>${x.evenement}</td><td>${x.article}</td><td>${x.prix} $</td>
+      <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';
+}
+</script>

@@ -1,0 +1,222 @@
+<script>
+function vend(id) {
+  const evt = $('sEvt').value;
+  if (!evt) return;
+  const item = D.inventaire.find(x => x.id == id);
+  if (!item || item.qte <= 0) return;
+
+  const dateStr = nowStr();
+  item.qte -= 1;
+  D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix });
+  draw(D);
+  bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix);
+}
+
+function adjQte(id, delta) {
+  const item = D.inventaire.find(x => x.id == id);
+  if (!item) return;
+  const newQte = Math.max(0, Number(item.qte) + delta);
+  if (newQte === item.qte) return;
+
+  item.qte = newQte;
+  draw(D);
+  bgSave('modifierArticle', id, item.nom, newQte, item.prix, item.cat);
+}
+
+function vendDirect(id) {
+  const item = D.inventaire.find(x => x.id == id);
+  if (!item || item.qte <= 0) return;
+
+  askConfirm('Vente ponctuelle', `Enregistrer la vente de 1 "${item.nom}" (${item.prix} $) hors événement ?`, () => {
+    const dateStr = nowStr();
+    const evt = 'Vente ponctuelle';
+    item.qte -= 1;
+    D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix });
+    draw(D);
+    bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix);
+  });
+}
+
+function undoV(dateStr, evt, art) {
+  askConfirm('Annuler la vente', `Annuler la vente de "${art}" et remettre 1 unité en stock ?`, () => {
+    const idx = D.ventes.findIndex(x => x.date === dateStr && x.evenement === evt && x.article === art);
+    if (idx !== -1) D.ventes.splice(idx, 1);
+    const item = D.inventaire.find(x => x.nom === art);
+    if (item) item.qte += 1;
+    draw(D);
+    bgSave('annulerVente', dateStr, evt, art);
+  });
+}
+
+function syncD() {
+  const e = (D.evenements || []).find(x => x.nom === $('sEvt').value);
+  $('eDate').value = e ? e.date : '';
+}
+
+function go(id, b) {
+  document.querySelectorAll('.sec').forEach(x => x.classList.add('d-none'));
+  document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+  $(id).classList.remove('d-none');
+  b.classList.add('active');
+  if (id === 'v') drawV();
+  if (id === 'm') drawM();
+}
+
+function addE() {
+  const n = $('nEvt').value.trim(), d = $('nDate').value || today();
+  if (!n) return;
+  $('nEvt').value = ''; $('nDate').value = today();
+  if (modalNewEvtObj) modalNewEvtObj.hide();
+
+  D.evenements.push({ nom: n, date: d });
+  draw(D);
+  $('sEvt').value = n; $('fEvt').value = n;
+  syncD(); drawM(); drawV();
+  bgSave('creerEvenement', n, d);
+}
+
+function upD() {
+  const n = $('sEvt').value, d = $('eDate').value;
+  if (!n || !d) return;
+  const evt = D.evenements.find(x => x.nom === n);
+  if (evt) evt.date = d;
+  draw(D);
+  bgSave('modifierDateEvenement', n, d);
+}
+
+function addA() {
+  const n = $('aNom').value.trim(), c = $('aCat').value, q = Number($('aQte').value), p = Number($('aPrx').value);
+  if (!n || isNaN(q) || isNaN(p)) return;
+  $('aNom').value = $('aQte').value = $('aPrx').value = '';
+  const id = Date.now();
+  D.inventaire.push({ id, nom: n, qte: q, prix: p, cat: c });
+  draw(D);
+  bgSave('ajouterArticle', id, n, q, p, c);
+}
+
+function openEditArt(id, nom, qte, prx, cat) {
+  $('editId').value = id;
+  $('editNom').value = nom;
+  $('editCat').value = cat || 'Autres';
+  $('editQte').value = qte;
+  $('editPrx').value = prx;
+  if (modalEditObj) modalEditObj.show();
+}
+
+function saveEditArt() {
+  const id = $('editId').value, n = $('editNom').value.trim(), c = $('editCat').value, q = Number($('editQte').value), p = Number($('editPrx').value);
+  if (n && !isNaN(q) && !isNaN(p)) {
+    if (modalEditObj) modalEditObj.hide();
+    const item = D.inventaire.find(x => x.id == id);
+    if (item) {
+      const ancienNom = item.nom;
+      item.nom = n;
+      item.cat = c;
+      item.qte = q;
+      item.prix = p;
+      if (ancienNom !== n) {
+        (D.ventes || []).forEach(v => { if (v.article === ancienNom) v.article = n; });
+      }
+    }
+    draw(D);
+    bgSave('modifierArticle', id, n, q, p, c);
+  }
+}
+
+function delA(id, nom) {
+  askConfirm('Supprimer l’article', `Voulez-vous vraiment supprimer "${nom}" de l'inventaire ?`, () => {
+    D.inventaire = D.inventaire.filter(x => x.id != id);
+    draw(D);
+    bgSave('supprimerArticle', id);
+  });
+}
+
+function addCat() {
+  const nom = $('newCatName').value.trim();
+  if (!nom) return;
+  $('newCatName').value = '';
+  D.categories = D.categories || [];
+  if (!D.categories.includes(nom)) {
+    D.categories.push(nom);
+    if ($('aCat')) $('aCat').innerHTML = '';
+    draw(D);
+    bgSave('ajouterCategorie', nom);
+  }
+}
+
+function delCat(nom) {
+  askConfirm('Supprimer la catégorie', `Retirer "${nom}" de la liste des catégories ? (Les articles existants resteront dans l'inventaire)`, () => {
+    D.categories = (D.categories || []).filter(c => c !== nom);
+    if (activeCat === nom) activeCat = 'ALL';
+    if (activeCatInv === nom) activeCatInv = 'ALL';
+    if ($('aCat')) $('aCat').innerHTML = '';
+    draw(D);
+    bgSave('supprimerCategorie', nom);
+  });
+}
+
+function printSheet() {
+  const evtNom = $('sEvt') && $('sEvt').value ? $('sEvt').value : 'Marché';
+  const dispo = [...(D.inventaire || [])]
+    .filter(x => Number(x.qte) > 0)
+    .sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' }));
+
+  const rowsHtml = dispo.map(x => {
+    const qte = Number(x.qte) || 0;
+    const cases = Array(qte).fill('<span class="box"></span>').join('');
+    return `
+      <tr>
+        <td class="art">${x.nom}</td>
+        <td class="prx">${x.prix} $</td>
+        <td class="qte">${qte}</td>
+        <td class="boxes">${cases}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="4">Aucun article en stock</td></tr>';
+
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Fiche de ventes - Création Couture de Carole</title>
+      <style>
+        body { font-family: Arial, sans-serif; color: #222; margin: 20px; }
+        h2 { color: #8b3a62; margin: 0 0 4px 0; }
+        .meta { font-size: 13px; color: #555; margin-bottom: 15px; border-bottom: 2px solid #8b3a62; padding-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: middle; }
+        th { background: #f4eef1; color: #8b3a62; }
+        .art { font-weight: bold; width: 32%; }
+        .prx { width: 10%; text-align: right; white-space: nowrap; }
+        .qte { width: 8%; text-align: center; }
+        .boxes { line-height: 22px; }
+        .box { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #333; margin: 2px 5px 2px 0; border-radius: 2px; vertical-align: middle; }
+        .notes { margin-top: 20px; border: 1px solid #bbb; padding: 10px; height: 70px; font-size: 12px; color: #666; }
+        @media print { body { margin: 10px; } }
+      </style>
+    </head>
+    <body>
+      <h2>🧵 Création Couture de Carole — Feuille de pointage</h2>
+      <div class="meta">
+        <b>Événement :</b> ${evtNom} &nbsp;|&nbsp; <b>Date :</b> ${today()} &nbsp;|&nbsp; <i>Cochez une case (☐) par article vendu</i>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th style="text-align:right;">Prix</th>
+            <th style="text-align:center;">Stock</th>
+            <th>Ventes (cocher au stylo)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="notes"><b>Notes / Ventes personnalisées :</b></div>
+      <script>window.onload = () => { window.print(); };<\/script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+</script>

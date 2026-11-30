@@ -1,0 +1,43 @@
+<script>
+let D = { inventaire: [], evenements: [], ventes: [], categories: [] }, first = 1, activeCat = 'ALL', activeCatInv = 'ALL';
+let modalEditObj, modalConfirmObj, modalNewEvtObj, pendingAction = null;
+const $ = id => document.getElementById(id);
+
+const showLoad = show => { const el = $('loader'); if (el) el.classList.toggle('d-none', !show); };
+const bgSave = (fnName, ...args) => {
+  google.script.run.withFailureHandler(err => alert('Erreur sauvegarde Google Sheet : ' + err.message))[fnName](...args);
+};
+
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const nowStr = () => {
+  const d = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString();
+  return d.slice(0, 10) + ' ' + d.slice(11, 16);
+};
+const normStr = str => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+window.onload = () => {
+  if (typeof bootstrap !== 'undefined') {
+    modalEditObj = new bootstrap.Modal($('modalEdit'));
+    modalConfirmObj = new bootstrap.Modal($('modalConfirm'));
+    modalNewEvtObj = new bootstrap.Modal($('modalNewEvt'));
+  }
+  $('confirmBtn').onclick = () => { if (pendingAction) pendingAction(); modalConfirmObj.hide(); };
+  $('nDate').value = today();
+  
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(data => { draw(data); showLoad(false); })
+    .withFailureHandler(err => { showLoad(false); alert('Erreur : ' + err.message); })
+    .getData();
+};
+
+function setCat(catId) { activeCat = catId; draw(D); }
+function setCatInv(catId) { activeCatInv = catId; draw(D); }
+
+function askConfirm(title, msg, action) {
+  $('confirmTitle').innerText = title;
+  $('confirmMsg').innerText = msg;
+  pendingAction = action;
+  modalConfirmObj.show();
+}
+</script>

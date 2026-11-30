@@ -1,0 +1,59 @@
+function creerEvenement(nom, date) {
+  getEvtSheet(getSS()).appendRow([String(nom), String(date)]);
+}
+
+function modifierDateEvenement(nom, date) {
+  const s = getEvtSheet(getSS());
+  const d = s.getRange('A2:A200').getValues();
+  for (let i = 0; i < d.length; i++) {
+    const cellNom = d.at(i).at(0);
+    if (!cellNom) break;
+    if (String(cellNom) === String(nom)) {
+      s.getRange(i + 2, 2).setValue(String(date));
+      break;
+    }
+  }
+}
+
+function enregistrerVente(dateStr, evt, id, nomArticle, prix) {
+  const ss = getSS();
+  const sInv = ss.getSheetByName('Inventaire');
+  const d = sInv.getRange('A2:C500').getValues();
+  for (let i = 0; i < d.length; i++) {
+    const r = d.at(i);
+    if (!r.at(0)) break;
+    if (String(r.at(0)) === String(id) && Number(r.at(2)) > 0) {
+      sInv.getRange(i + 2, 3).setValue(Number(r.at(2)) - 1);
+      ss.getSheetByName('Ventes').appendRow([String(dateStr), String(evt), String(nomArticle), Number(prix)]);
+      break;
+    }
+  }
+}
+
+function annulerVente(dateStr, evt, nomArticle) {
+  const ss = getSS();
+  const sVnt = ss.getSheetByName('Ventes');
+  const sInv = ss.getSheetByName('Inventaire');
+  const tz = ss.getSpreadsheetTimeZone();
+
+  const v = sVnt.getRange('A2:C1000').getValues();
+  for (let i = v.length - 1; i >= 0; i--) {
+    const r = v.at(i);
+    if (!r.at(0)) continue;
+    const dCell = r.at(0) instanceof Date ? Utilities.formatDate(r.at(0), tz, 'yyyy-MM-dd HH:mm') : String(r.at(0));
+    if (dCell === dateStr && String(r.at(1)) === evt && String(r.at(2)) === nomArticle) {
+      sVnt.deleteRow(i + 2);
+      break;
+    }
+  }
+
+  const d = sInv.getRange('B2:C500').getValues();
+  for (let i = 0; i < d.length; i++) {
+    const r = d.at(i);
+    if (!r.at(0)) break;
+    if (String(r.at(0)) === String(nomArticle)) {
+      sInv.getRange(i + 2, 3).setValue(Number(r.at(1)) + 1);
+      break;
+    }
+  }
+}

@@ -1,0 +1,91 @@
+<!-- MODALE 1 : MODIFIER UN ARTICLE -->
+<div class="modal fade" id="modalEdit" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title brand-color">Modifier l'article</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+        <div class="mb-2"><label class="form-label">Nom</label><input id="editNom" class="form-control"></div>
+        <div class="mb-2">
+          <label class="form-label">Catégorie</label>
+          <select id="editCat" class="form-select">
+            <option value="Sacs & Pochettes">👜 Sacs & Pochettes</option>
+            <option value="Mode & Cheveux">🎀 Mode & Cheveux</option>
+            <option value="Cuisine & Table">🍷 Cuisine & Table</option>
+            <option value="Cadeaux & Déco">🎁 Cadeaux & Déco</option>
+            <option value="Bureau & Bain">✏️ Bureau & Bain</option>
+            <option value="Autres">Autres</option>
+          </select>
+        </div>
+        <div class="mb-2"><label class="form-label">Quantité</label><input id="editQte" type="number" class="form-control"></div>
+        <div class="mb-2"><label class="form-label">Prix ($)</label><input id="editPrx" type="number" class="form-control"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-brand" onclick="saveEditArt()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE 2 : CONFIRMATION -->
+<div class="modal fade" id="modalConfirm" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmTitle">Confirmation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="confirmMsg"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Non</button>
+        <button type="button" class="btn btn-danger" id="confirmBtn">Oui, confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE 3 : NOUVEL ÉVÉNEMENT -->
+<div class="modal fade" id="modalNewEvt" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title brand-color">Nouvel événement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Nom du marché</label><input id="nEvt" class="form-control" placeholder="Ex: Marché de Noël..."></div>
+        <div class="mb-2"><label class="form-label">Date</label><input type="date" id="nDate" class="form-control"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-brand" onclick="addE()">Créer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE 4 : GÉRER LES CATÉGORIES -->
+<div class="modal fade" id="modalCats" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title brand-color">🏷️ Gérer les catégories</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group mb-3">
+          <input id="newCatName" class="form-control" placeholder="Ex: 🎄 Spécial Noël">
+          <button class="btn btn-brand" onclick="addCat()">Ajouter</button>
+        </div>
+        <ul id="catListModal" class="list-group list-group-flush"></ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
