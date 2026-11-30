@@ -3,9 +3,14 @@ let D = { inventaire: [], evenements: [], ventes: [], categories: [] }, first = 
 let modalEditObj, modalConfirmObj, modalNewEvtObj, pendingAction = null;
 const $ = id => document.getElementById(id);
 
+let APP_PIN = (typeof URL_PIN !== 'undefined' && URL_PIN)
+  ? URL_PIN
+  : (localStorage.getItem('carole_app_pin') || '');
+
 const showLoad = show => { const el = $('loader'); if (el) el.classList.toggle('d-none', !show); };
 const bgSave = (fnName, ...args) => {
-  google.script.run.withFailureHandler(err => alert('Erreur sauvegarde Google Sheet : ' + err.message))[fnName](...args);
+  google.script.run
+    .withFailureHandler(err => alert('Erreur : ' + err.message))[fnName](APP_PIN, ...args);
 };
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -14,6 +19,28 @@ const nowStr = () => {
   return d.slice(0, 10) + ' ' + d.slice(11, 16);
 };
 const normStr = str => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function chargerDonnees(pinSaisi) {
+  APP_PIN = pinSaisi;
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(data => {
+      localStorage.setItem('carole_app_pin', APP_PIN);
+      draw(data);
+      showLoad(false);
+    })
+    .withFailureHandler(err => {
+      showLoad(false);
+      localStorage.removeItem('carole_app_pin');
+      demanderPin(err.message.includes('PIN') ? 'Code PIN incorrect. Réessayez :' : err.message);
+    })
+    .getData(APP_PIN);
+}
+
+function demanderPin(msg = 'Entrez le code secret de l’atelier :') {
+  const saisie = prompt(msg);
+  if (saisie !== null) chargerDonnees(saisie.trim());
+}
 
 window.onload = () => {
   if (typeof bootstrap !== 'undefined') {
@@ -24,11 +51,7 @@ window.onload = () => {
   $('confirmBtn').onclick = () => { if (pendingAction) pendingAction(); modalConfirmObj.hide(); };
   $('nDate').value = today();
   
-  showLoad(true);
-  google.script.run
-    .withSuccessHandler(data => { draw(data); showLoad(false); })
-    .withFailureHandler(err => { showLoad(false); alert('Erreur : ' + err.message); })
-    .getData();
+  APP_PIN ? chargerDonnees(APP_PIN) : demanderPin();
 };
 
 function setCat(catId) { activeCat = catId; draw(D); }

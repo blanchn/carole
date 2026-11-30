@@ -1,8 +1,10 @@
-function creerEvenement(nom, date) {
+function creerEvenement(pin, nom, date) {
+  checkAuth(pin);
   getEvtSheet(getSS()).appendRow([String(nom), String(date)]);
 }
 
-function modifierDateEvenement(nom, date) {
+function modifierDateEvenement(pin, nom, date) {
+  checkAuth(pin);
   const s = getEvtSheet(getSS());
   const d = s.getRange('A2:A200').getValues();
   for (let i = 0; i < d.length; i++) {
@@ -15,7 +17,8 @@ function modifierDateEvenement(nom, date) {
   }
 }
 
-function enregistrerVente(dateStr, evt, id, nomArticle, prix, paiement) {
+function enregistrerVente(pin, dateStr, evt, id, nomArticle, prix, paiement) {
+  checkAuth(pin);
   const ss = getSS();
   const sInv = ss.getSheetByName('Inventaire');
   const d = sInv.getRange('A2:C500').getValues();
@@ -36,7 +39,8 @@ function enregistrerVente(dateStr, evt, id, nomArticle, prix, paiement) {
   }
 }
 
-function annulerVente(dateStr, evt, nomArticle) {
+function annulerVente(pin, dateStr, evt, nomArticle) {
+  checkAuth(pin);
   const ss = getSS();
   const sVnt = ss.getSheetByName('Ventes');
   const sInv = ss.getSheetByName('Inventaire');

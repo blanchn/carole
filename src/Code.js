@@ -3,9 +3,10 @@ function getSS() {
   return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
-function doGet() {
-  return HtmlService.createTemplateFromFile('Index')
-    .evaluate()
+function doGet(e) {
+  const tpl = HtmlService.createTemplateFromFile('Index');
+  tpl.urlPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin) : '';
+  return tpl.evaluate()
     .setTitle('Création Couture de Carole')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -22,7 +23,15 @@ function getCatSheet(ss) {
   return ss.getSheetByName('Catégories') || ss.getSheetByName('Categories');
 }
 
-function getData() {
+function checkAuth(pin) {
+  const secret = PropertiesService.getScriptProperties().getProperty('APP_PIN');
+  if (secret && String(pin || '').trim() !== String(secret).trim()) {
+    throw new Error('Accès refusé : code PIN invalide.');
+  }
+}
+
+function getData(pin) {
+  checkAuth(pin);
   const t0 = Date.now();
   const ss = getSS();
   const tz = ss.getSpreadsheetTimeZone();
@@ -65,7 +74,7 @@ function getData() {
     });
   }
 
-const ventes = [];
+  const ventes = [];
   for (let i = 0; i < vnt.length; i++) {
     const r = vnt.at(i);
     if (!r.at(0)) break;
@@ -81,3 +90,4 @@ const ventes = [];
 
   return { inventaire, evenements, ventes, categories, perf: Date.now() - t0 };
 }
+
