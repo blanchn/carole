@@ -1,13 +1,21 @@
-function getSS() {
-  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+function getContext(pin) {
+  const raw = PropertiesService.getScriptProperties().getProperty('TENANTS');
+  const tenants = raw ? JSON.parse(raw) : {};
+  const sheetId = tenants[String(pin || '').trim()];
+
+  if (!sheetId) {
+    throw new Error('Accès refusé : clé secrète invalide.');
+  }
+
+  return SpreadsheetApp.openById(sheetId);
 }
 
 function doGet(e) {
   const tpl = HtmlService.createTemplateFromFile('Index');
   tpl.urlPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin) : '';
+  tpl.parentUrl = (e && e.parameter && e.parameter.parentUrl) ? String(e.parameter.parentUrl) : '';
   return tpl.evaluate()
-    .setTitle('Création Couture de Carole')
+    .setTitle('Gestion de Marché')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
@@ -23,17 +31,17 @@ function getCatSheet(ss) {
   return ss.getSheetByName('Catégories') || ss.getSheetByName('Categories');
 }
 
-function checkAuth(pin) {
-  const secret = PropertiesService.getScriptProperties().getProperty('APP_PIN');
-  if (secret && String(pin || '').trim() !== String(secret).trim()) {
-    throw new Error('Accès refusé : code PIN invalide.');
-  }
+function getConfigTitre(ss) {
+  const s = ss.getSheetByName('Configuration') || ss.getSheetByName('Config');
+  if (!s) return 'Gestion de Marché';
+  const val = s.getRange('B2').getValue();
+  return val ? String(val).trim() : 'Gestion de Marché';
 }
 
 function getData(pin) {
-  checkAuth(pin);
+  const ss = getContext(pin);
+  const titre = getConfigTitre(ss);
   const t0 = Date.now();
-  const ss = getSS();
   const tz = ss.getSpreadsheetTimeZone();
 
   const inv = ss.getSheetByName('Inventaire').getRange('A2:E500').getValues();
@@ -88,6 +96,5 @@ function getData(pin) {
     });
   }
 
-  return { inventaire, evenements, ventes, categories, perf: Date.now() - t0 };
+  return { inventaire, evenements, ventes, categories, titre, perf: Date.now() - t0 };
 }
-

@@ -1,11 +1,10 @@
 function ajouterArticle(pin, id, nom, qte, prix, cat) {
-  checkAuth(pin);
-  getSS().getSheetByName('Inventaire').appendRow([id, String(nom), Number(qte), Number(prix), String(cat || 'Autres')]);
+  const ss = getContext(pin);
+  ss.getSheetByName('Inventaire').appendRow([id, String(nom), Number(qte), Number(prix), String(cat || 'Autres')]);
 }
 
 function modifierArticle(pin, id, nom, qte, prix, cat) {
-  checkAuth(pin);
-  const ss = getSS();
+  const ss = getContext(pin);
   const sInv = ss.getSheetByName('Inventaire');
   const d = sInv.getRange('A2:E500').getValues();
   let ancienNom = null;
@@ -35,8 +34,8 @@ function modifierArticle(pin, id, nom, qte, prix, cat) {
 }
 
 function supprimerArticle(pin, id) {
-  checkAuth(pin);
-  const s = getSS().getSheetByName('Inventaire');
+  const ss = getContext(pin);
+  const s = ss.getSheetByName('Inventaire');
   const d = s.getRange('A2:A500').getValues();
   for (let i = 0; i < d.length; i++) {
     const cellId = d.at(i).at(0);

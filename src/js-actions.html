@@ -208,6 +208,7 @@ function confirmRenameCat(idx, ancienNom) {
 }
 
 function printSheet() {
+  const titre = D.titre || 'Gestion de Marché';
   const evtNom = $('sEvt') && $('sEvt').value ? $('sEvt').value : 'Marché';
   const dispo = [...(D.inventaire || [])]
     .filter(x => Number(x.qte) > 0)
@@ -231,7 +232,7 @@ function printSheet() {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Fiche de ventes - Création Couture de Carole</title>
+      <title>Fiche de ventes - ${titre}</title>
       <style>
         body { font-family: Arial, sans-serif; color: #222; margin: 20px; }
         h2 { color: #8b3a62; margin: 0 0 4px 0; }
@@ -249,7 +250,7 @@ function printSheet() {
       </style>
     </head>
     <body>
-      <h2>🧵 Création Couture de Carole — Feuille de pointage</h2>
+      <h2>${titre} — Feuille de pointage</h2>
       <div class="meta">
         <b>Événement :</b> ${evtNom} &nbsp;|&nbsp; <b>Date :</b> ${today()} &nbsp;|&nbsp; <i>Cochez une case (☐) par article vendu</i>
       </div>
@@ -271,4 +272,5 @@ function printSheet() {
   `);
   win.document.close();
 }
+
 </script>

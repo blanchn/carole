@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TEST Marché Public</title>
+  <meta name="theme-color" content="#8b3a62">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Couture Carole">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f9f9fb; }
+    iframe { border: none; width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="appFrame" allow="clipboard-write"></iframe>
+  <script>
+    const baseUrl = "https://google.com";
+    const urlParams = new URLSearchParams(window.location.search);
+    const pin = urlParams.get('pin') || '';
+    const parentUrl = window.location.origin + window.location.pathname;
+    document.getElementById('appFrame').src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}`;
+  </script>
+</body>
+</html>

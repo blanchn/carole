@@ -1,12 +1,11 @@
 function ajouterCategorie(pin, nom) {
-  checkAuth(pin);
-  const s = getCatSheet(getSS());
+  const ss = getContext(pin);
+  const s = getCatSheet(ss);
   if (s) s.appendRow([String(nom).trim()]);
 }
 
 function renommerCategorie(pin, ancienNom, nouveauNom) {
-  checkAuth(pin);
-  const ss = getSS();
+  const ss = getContext(pin);
   const oldClean = String(ancienNom).trim();
   const newClean = String(nouveauNom).trim();
   if (!oldClean || !newClean || oldClean === newClean) return;
@@ -38,8 +37,7 @@ function renommerCategorie(pin, ancienNom, nouveauNom) {
 }
 
 function supprimerCategorie(pin, nom) {
-  checkAuth(pin);
-  const ss = getSS();
+  const ss = getContext(pin);
   const nomClean = String(nom).trim();
   const sCat = getCatSheet(ss);
 

@@ -1,12 +1,39 @@
 <script>
 
+function setEmojiFavicon(emoji) {
+  let link = document.querySelector("link[rel~='icon']");
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.font = '52px serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(emoji, 32, 36);
+  link.href = canvas.toDataURL('image/png');
+}
+
 function draw(d) {
   D = d;
+  if (d.titre) {
+    document.title = d.titre;
+    const h5 = document.querySelector('h5.brand-color');
+    if (h5) h5.innerText = d.titre;
+    const firstChar = Array.from(d.titre.trim()).at(0);
+    if (firstChar) setEmojiFavicon(firstChar);
+  }
+
   const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const opts = evs.map(e => `<option value="${e.nom}">${e.nom}</option>`).join('');
+  const optsMarche = evs.map(e => `<option value="${e.nom}">${e.nom}</option>`).join('');
+  const optsVentes = evs.map(e => `<option value="${e.nom}">${e.nom} (${e.date || 'Sans date'})</option>`).join('');
   const pS = $('sEvt').value, pF = $('fEvt').value;
-  $('sEvt').innerHTML = opts;
-  $('fEvt').innerHTML = '<option value="ALL">Tous les événements</option><option value="Vente ponctuelle">💵 Ventes ponctuelles</option>' + opts;
+  $('sEvt').innerHTML = optsMarche;
+  $('fEvt').innerHTML = '<option value="ALL">Tous les événements</option><option value="Vente ponctuelle">💵 Ventes ponctuelles</option>' + optsVentes;
 
   if (first) {
     const t = evs.find(e => e.date === today());
@@ -18,17 +45,15 @@ function draw(d) {
   }
   syncD(); drawM(); drawV();
 
-  const stripEmoji = s => String(s || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const stripEmoji = s => String(s || '').replace(/^[^a-zA-ZÀ-ÿ0-9]+/, '').trim();
   const cats = [...(d.categories && d.categories.length ? d.categories : ['Autres'])].sort((a, b) =>
     stripEmoji(a).localeCompare(stripEmoji(b), 'fr', { sensitivity: 'base' })
   );
   const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('') + (cats.includes('Autres') ? '' : '<option value="Autres">Autres</option>');
 
-  // Synchronise les menus déroulants (Ajout et Édition)
   if ($('aCat') && !$('aCat').innerHTML) $('aCat').innerHTML = catOpts;
   if ($('editCat')) $('editCat').innerHTML = catOpts;
 
-  // Liste dans la modale de gestion des catégories
   if ($('catListModal')) {
     $('catListModal').innerHTML = cats.map((c, idx) => {
       const safeCat = String(c).replace(/'/g, "\\'");
@@ -44,7 +69,6 @@ function draw(d) {
     }).join('') || '<li class="list-group-item text-muted">Aucune catégorie</li>';
   }
 
-  // Boutons pilules de catégories sur le Marché et dans l'Inventaire
   const pills = [{ id: 'ALL', label: 'Tout' }, ...cats.map(c => ({ id: c, label: c }))];
 
   if ($('catPills')) {
@@ -65,11 +89,9 @@ function draw(d) {
     String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' })
   );
 
-  // Compteurs globaux de l'inventaire
   if ($('invTotalTypes')) $('invTotalTypes').innerText = invTrie.length;
   if ($('invTotalUnits')) $('invTotalUnits').innerText = invTrie.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
 
-  // Filtrage Marché (Catégorie + Recherche + Épuisés)
   const qM = normStr($('searchMarche') ? $('searchMarche').value : '');
   const hideZero = $('hideOutOfStock') && $('hideOutOfStock').checked;
   const invMarche = invTrie.filter(x =>
@@ -84,7 +106,6 @@ function draw(d) {
     </button>
   `).join('') || '<div class="text-muted">Aucun article dans cette catégorie</div>';
 
-  // Filtrage Inventaire (Catégorie + Recherche + Stock faible <= 2)
   const qI = normStr($('searchInv') ? $('searchInv').value : '');
   const onlyLow = $('filterLowStock') && $('filterLowStock').checked;
   const invTab = invTrie.filter(x =>
@@ -122,7 +143,6 @@ function draw(d) {
       </div>
     `;
   }).join('') || '<div class="text-muted py-2">Aucun article trouvé</div>';
-
 }
 
 function drawM() {
@@ -148,8 +168,6 @@ function drawM() {
 
 function drawV() {
   const allVentes = D.ventes || [];
-
-  // 1. Remplir le sélecteur d'années dynamiquement (ex: 2026, 2025...)
   const years = [...new Set(allVentes.map(x => String(x.date).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
   const curYear = String(new Date().getFullYear());
   if (!years.includes(curYear)) years.unshift(curYear);
@@ -163,23 +181,19 @@ function drawV() {
   const selYear = $('fYear') ? $('fYear').value : 'ALL';
   const selEvt = $('fEvt') ? $('fEvt').value : 'ALL';
 
-  // Filtrage par année puis par événement
   const listYear = selYear === 'ALL' ? allVentes : allVentes.filter(x => String(x.date).startsWith(selYear));
   const list = selEvt === 'ALL' ? listYear : listYear.filter(x => x.evenement === selEvt);
 
-  // 2. KPIs (Total ventes, Articles vendus, Valeur totale du stock actuel à l'atelier)
   $('kTot').innerText = list.reduce((s, x) => s + x.prix, 0) + ' $';
+  $('kCnt').innerText = list.length;
+  const stockVal = (D.inventaire || []).reduce((s, x) => s + ((Number(x.qte) || 0) * (Number(x.prix) || 0)), 0);
+  if ($('kStockVal')) $('kStockVal').innerText = stockVal + ' $';
 
   const totCash = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + x.prix, 0);
   const totInterac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + x.prix, 0);
   if ($('kCash')) $('kCash').innerText = totCash + ' $';
   if ($('kInterac')) $('kInterac').innerText = totInterac + ' $';
 
-  $('kCnt').innerText = list.length;
-  const stockVal = (D.inventaire || []).reduce((s, x) => s + ((Number(x.qte) || 0) * (Number(x.prix) || 0)), 0);
-  if ($('kStockVal')) $('kStockVal').innerText = stockVal + ' $';
-
-  // 3. Agrégation par article (pour Top 5 et tableau Par article)
   const m = {};
   list.forEach(x => {
     m[x.article] = m[x.article] || { q: 0, t: 0 };
@@ -188,10 +202,9 @@ function drawV() {
   });
   const sortedArts = Object.keys(m).sort((a, b) => m[b].t - m[a].t);
 
-  // Top 5 avec barres visuelles
   if ($('tTop5')) {
     const top5 = sortedArts.slice(0, 5);
-    const maxRev = top5.length ? m[top5[0]].t : 1;
+    const maxRev = top5.length ? m[top5.at(0)].t : 1;
     $('tTop5').innerHTML = top5.map((k, idx) => {
       const pct = Math.round((m[k].t / maxRev) * 100);
       return `
@@ -208,7 +221,6 @@ function drawV() {
     }).join('') || '<div class="text-muted small">Aucune vente pour cette période</div>';
   }
 
-  // 4. Comparatif par événement (sur toute l'année sélectionnée)
   if ($('tByEvt')) {
     const byE = {};
     listYear.forEach(x => {
@@ -226,7 +238,6 @@ function drawV() {
     `).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
   }
 
-  // 5. Tableaux détaillés existants
   $('tRes').innerHTML = sortedArts.map(k => `<tr><td>${k}</td><td>${m[k].q}</td><td>${m[k].t} $</td></tr>`).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
   $('tDet').innerHTML = [...list].reverse().map(x => {
     const iconPay = x.paiement === 'Interac' ? '📱' : '💵';
