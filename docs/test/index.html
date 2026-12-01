@@ -22,7 +22,8 @@
     const urlParams = new URLSearchParams(window.location.search);
     const pin = urlParams.get('pin') || '';
     const parentUrl = window.location.origin + window.location.pathname;
-    document.getElementById('appFrame').src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}`;
+    const iconUrl = new URL('icon-512.png', parentUrl).href;
+    document.getElementById('appFrame').src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}&icon=${encodeURIComponent(iconUrl)}`;
   </script>
 </body>
 </html>

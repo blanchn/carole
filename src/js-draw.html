@@ -39,12 +39,30 @@ function draw(d) {
 }
 
 function drawMeta(d) {
-  if (d.titre) {
-    document.title = d.titre;
-    document.querySelectorAll('.app-title').forEach(el => { el.innerText = d.titre; });
-    const firstChar = Array.from(d.titre.trim()).at(0);
+  const hasCustomIcon = (typeof ICON_URL !== 'undefined' && ICON_URL);
+  let cleanTitle = String(d.titre || 'Gestion de Marché').trim();
+
+  if (hasCustomIcon) {
+    // Retire l'emoji en début de titre s'il y en a un, puisqu'on affiche l'image Canva à la place
+    cleanTitle = cleanTitle.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
+    document.querySelectorAll('.app-icon').forEach(img => {
+      img.src = ICON_URL;
+      img.classList.remove('d-none');
+    });
+    let link = document.querySelector("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = ICON_URL;
+  } else {
+    const firstChar = Array.from(cleanTitle).at(0);
     if (firstChar) setEmojiFavicon(firstChar);
   }
+
+  document.title = cleanTitle;
+  document.querySelectorAll('.app-title').forEach(el => { el.innerText = cleanTitle; });
   if ($('chkTaxes')) $('chkTaxes').checked = Boolean(d.taxesIncluses);
 }
 

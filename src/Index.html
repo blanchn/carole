@@ -30,14 +30,20 @@
   <!-- APPLICATION PRINCIPALE (MASQUÉE TANT QUE LE PIN N'EST PAS VALIDÉ) -->
   <div id="appContainer" class="d-none">
 
-    <!-- TITRE COMPACT VISIBLE UNIQUEMENT SUR CELLULAIRE -->
+    <!-- TITRE MOBILE -->
     <div class="d-sm-none text-center mb-1">
-      <span class="app-title brand-color fw-bold small">🧵 Gestion de marché public</span>
+      <span class="brand-color fw-bold small d-inline-flex align-items-center justify-content-center gap-1">
+        <img class="app-icon d-none rounded" style="width: 18px; height: 18px; object-fit: cover;" alt="">
+        <span class="app-title">Gestion de marché public</span>
+      </span>
     </div>
 
-    <!-- EN-TÊTE NAVIGATION -->
+    <!-- EN-TÊTE & NAVIGATION -->
     <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mb-3">
-      <h5 class="app-title brand-color fw-bold mb-0 text-truncate d-none d-sm-block" style="min-width: 0;">🧵 Gestion de marché public</h5>
+      <h5 class="brand-color fw-bold mb-0 text-truncate d-none d-sm-flex align-items-center gap-2" style="min-width: 0;">
+        <img class="app-icon d-none rounded" style="width: 24px; height: 24px; object-fit: cover;" alt="">
+        <span class="app-title text-truncate">Gestion de marché public</span>
+      </h5>
       <div class="d-flex align-items-center justify-content-between gap-1 flex-grow-1 flex-sm-grow-0 flex-shrink-0">
         <ul class="nav nav-pills flex-nowrap gap-1 mb-0">
           <li class="nav-item"><button type="button" class="nav-link active btn-sm py-1 px-2 text-nowrap" onclick="go('m', this)">🎄 Marché</button></li>
@@ -46,8 +52,8 @@
         </ul>
         <button type="button" class="btn btn-link brand-color p-1 ms-1 d-inline-flex align-items-center text-decoration-none opacity-75" onclick="openDoc()" title="Guide d'utilisation & Code QR">
           <svg xmlns="http://w3.org" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-            <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94" />
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/>
           </svg>
         </button>
       </div>
@@ -73,6 +79,7 @@
   <script>
     const URL_PIN = "<?= urlPin ?>";
     const PARENT_URL = "<?= parentUrl ?>";
+    const ICON_URL = "<?= iconUrl ?>";
   </script>
   <?!= include('js-state'); ?>
   <?!= include('js-draw'); ?>

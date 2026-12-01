@@ -25,12 +25,14 @@ function getContext(pin) {
 }
 
 function doGet(e) {
-  const tpl = HtmlService.createTemplateFromFile('Index');
-  tpl.urlPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin) : '';
-  tpl.parentUrl = (e && e.parameter && e.parameter.parentUrl) ? String(e.parameter.parentUrl) : '';
-  return tpl.evaluate()
+  const t = HtmlService.createTemplateFromFile('Index');
+  t.urlPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin).trim() : '';
+  t.parentUrl = (e && e.parameter && e.parameter.url) ? String(e.parameter.url).trim() : '';
+  t.iconUrl = (e && e.parameter && e.parameter.icon) ? String(e.parameter.icon).trim() : '';
+  return t.evaluate()
     .setTitle('Gestion de Marché')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 function include(filename) {
