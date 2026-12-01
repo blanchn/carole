@@ -1,5 +1,9 @@
 <script>
 
+// ----------------------------------------------------------------------------------------------------
+// ORCHESTRATION & MÉTADONNÉES (En-tête, Favicon, Taxes)
+// ----------------------------------------------------------------------------------------------------
+
 function setEmojiFavicon(emoji) {
   let link = document.querySelector("link[rel~='icon']");
   if (!link) {
@@ -20,6 +24,21 @@ function setEmojiFavicon(emoji) {
 
 function draw(d) {
   D = d;
+  drawMeta(d);
+  drawEvents(d);
+  syncD();
+  drawM();
+  drawV();
+  drawCategories(d);
+
+  const invTrie = [...(d.inventaire || [])].sort((a, b) =>
+    String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' })
+  );
+  drawMarcheGrid(invTrie);
+  drawInventaire(invTrie);
+}
+
+function drawMeta(d) {
   if (d.titre) {
     document.title = d.titre;
     const h5 = document.querySelector('h5.brand-color');
@@ -28,11 +47,18 @@ function draw(d) {
     if (firstChar) setEmojiFavicon(firstChar);
   }
   if ($('chkTaxes')) $('chkTaxes').checked = Boolean(d.taxesIncluses);
+}
 
+// ----------------------------------------------------------------------------------------------------
+// ÉVÉNEMENTS & CATÉGORIES (Menus déroulants & Pastilles de filtrage)
+// ----------------------------------------------------------------------------------------------------
+
+function drawEvents(d) {
   const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const optsMarche = evs.map(e => `<option value="${e.nom}">${e.nom}</option>`).join('');
   const optsVentes = evs.map(e => `<option value="${e.nom}">${e.nom} (${e.date || 'Sans date'})</option>`).join('');
   const pS = $('sEvt').value, pF = $('fEvt').value;
+
   $('sEvt').innerHTML = optsMarche;
   $('fEvt').innerHTML = '<option value="ALL">Tous les événements</option><option value="Vente ponctuelle">💵 Ventes ponctuelles</option>' + optsVentes;
 
@@ -44,8 +70,9 @@ function draw(d) {
     if (evs.some(e => e.nom === pS)) $('sEvt').value = pS;
     if (pF === 'ALL' || pF === 'Vente ponctuelle' || evs.some(e => e.nom === pF)) $('fEvt').value = pF;
   }
-  syncD(); drawM(); drawV();
+}
 
+function drawCategories(d) {
   const stripEmoji = s => String(s || '').replace(/^[^a-zA-ZÀ-ÿ0-9]+/, '').trim();
   const cats = [...(d.categories && d.categories.length ? d.categories : ['Autres'])].sort((a, b) =>
     stripEmoji(a).localeCompare(stripEmoji(b), 'fr', { sensitivity: 'base' })
@@ -71,32 +98,27 @@ function draw(d) {
   }
 
   const pills = [{ id: 'ALL', label: 'Tout' }, ...cats.map(c => ({ id: c, label: c }))];
-
   if ($('catPills')) {
-    $('catPills').innerHTML = pills.map(p => {
-      const isAct = activeCat === p.id;
-      return `<button class="btn btn-sm ${isAct ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCat('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`;
-    }).join('');
+    $('catPills').innerHTML = pills.map(p =>
+      `<button class="btn btn-sm ${activeCat === p.id ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCat('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`
+    ).join('');
   }
-
   if ($('catPillsInv')) {
-    $('catPillsInv').innerHTML = pills.map(p => {
-      const isAct = activeCatInv === p.id;
-      return `<button class="btn btn-sm ${isAct ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCatInv('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`;
-    }).join('');
+    $('catPillsInv').innerHTML = pills.map(p =>
+      `<button class="btn btn-sm ${activeCatInv === p.id ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCatInv('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`
+    ).join('');
   }
+}
 
-  const invTrie = [...(d.inventaire || [])].sort((a, b) =>
-    String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' })
-  );
+// ----------------------------------------------------------------------------------------------------
+// MARCHÉ (Grille d'articles, Bilan de caisse & Dernières ventes)
+// ----------------------------------------------------------------------------------------------------
 
+function drawMarcheGrid(invTrie) {
   if ($('vlArtSel')) {
     $('vlArtSel').innerHTML = '<option value="">-- Choisir un article en stock --</option>' +
       invTrie.filter(x => x.qte > 0).map(x => `<option value="${x.id}">${x.nom} (${x.prix} $ - Reste: ${x.qte})</option>`).join('');
   }
-
-  if ($('invTotalTypes')) $('invTotalTypes').innerText = invTrie.length;
-  if ($('invTotalUnits')) $('invTotalUnits').innerText = invTrie.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
 
   const qM = normStr($('searchMarche') ? $('searchMarche').value : '');
   const hideZero = $('hideOutOfStock') && $('hideOutOfStock').checked;
@@ -111,44 +133,6 @@ function draw(d) {
       <b>${x.nom}</b><br>${x.prix} $<br><small class="text-muted">Reste : ${x.qte}</small>
     </button>
   `).join('') || '<div class="text-muted">Aucun article dans cette catégorie</div>';
-
-  const qI = normStr($('searchInv') ? $('searchInv').value : '');
-  const onlyLow = $('filterLowStock') && $('filterLowStock').checked;
-  const invTab = invTrie.filter(x =>
-    (activeCatInv === 'ALL' || x.cat === activeCatInv) &&
-    (!onlyLow || x.qte <= 2) &&
-    (!qI || normStr(x.nom).includes(qI))
-  );
-
-  $('tInv').innerHTML = invTab.map(x => {
-    const qteColor = x.qte === 0 ? 'text-danger' : (x.qte <= 2 ? 'text-warning' : '');
-    const safeNom = String(x.nom).replace(/'/g, "\\'");
-    const safeCat = String(x.cat || 'Autres').replace(/'/g, "\\'");
-    return `
-      <div class="list-group-item px-0 py-2">
-        <div class="d-flex justify-content-between align-items-start mb-1">
-          <span class="fw-bold">${x.nom}</span>
-          <span class="fw-bold brand-color ms-2 text-nowrap">${x.prix} $</span>
-        </div>
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <small class="text-muted">${x.cat || 'Autres'}</small>
-          <div class="d-flex align-items-center gap-2 ms-auto">
-            <div class="d-inline-flex align-items-center">
-              <button class="btn btn-sm btn-outline-secondary p-0" style="width: 28px; height: 28px;" ${x.qte <= 0 ? 'disabled' : ''} onclick="adjQte(${x.id}, -1)">−</button>
-              <span class="fw-bold text-center ${qteColor}" style="min-width: 30px;">${x.qte}</span>
-              <button class="btn btn-sm btn-outline-secondary p-0" style="width: 28px; height: 28px;" onclick="adjQte(${x.id}, 1)">+</button>
-            </div>
-            <div class="btn-group btn-group-sm">
-              <button class="btn btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Comptant')" title="Vente Comptant">💵</button>
-              <button class="btn btn-outline-primary" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Interac')" title="Vente Interac">📱</button>
-              <button class="btn btn-outline-secondary" onclick="openEditArt(${x.id},'${safeNom}',${x.qte},${x.prix},'${safeCat}')" title="Modifier">✏️</button>
-              <button class="btn btn-outline-danger" onclick="delA(${x.id},'${safeNom}')" title="Supprimer">🗑️</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('') || '<div class="text-muted py-2">Aucun article trouvé</div>';
 }
 
 function drawM() {
@@ -180,6 +164,10 @@ function drawM() {
     `;
   }).join('') || '<div class="text-muted small py-2">Aucune vente pour cet événement</div>';
 }
+
+// ----------------------------------------------------------------------------------------------------
+// VENTES & STATISTIQUES (KPIs, Top 5, Rendement & Historique)
+// ----------------------------------------------------------------------------------------------------
 
 function drawV() {
   const allVentes = D.ventes || [];
@@ -266,6 +254,53 @@ function drawV() {
       </tr>
     `;
   }).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';
+}
+
+// ----------------------------------------------------------------------------------------------------
+// INVENTAIRE (Compteurs de stock & Liste de gestion mobile)
+// ----------------------------------------------------------------------------------------------------
+
+function drawInventaire(invTrie) {
+  if ($('invTotalTypes')) $('invTotalTypes').innerText = invTrie.length;
+  if ($('invTotalUnits')) $('invTotalUnits').innerText = invTrie.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
+
+  const qI = normStr($('searchInv') ? $('searchInv').value : '');
+  const onlyLow = $('filterLowStock') && $('filterLowStock').checked;
+  const invTab = invTrie.filter(x =>
+    (activeCatInv === 'ALL' || x.cat === activeCatInv) &&
+    (!onlyLow || x.qte <= 2) &&
+    (!qI || normStr(x.nom).includes(qI))
+  );
+
+  $('tInv').innerHTML = invTab.map(x => {
+    const qteColor = x.qte === 0 ? 'text-danger' : (x.qte <= 2 ? 'text-warning' : '');
+    const safeNom = String(x.nom).replace(/'/g, "\\'");
+    const safeCat = String(x.cat || 'Autres').replace(/'/g, "\\'");
+    return `
+      <div class="list-group-item px-0 py-2">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <span class="fw-bold">${x.nom}</span>
+          <span class="fw-bold brand-color ms-2 text-nowrap">${x.prix} $</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <small class="text-muted">${x.cat || 'Autres'}</small>
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <div class="d-inline-flex align-items-center">
+              <button class="btn btn-sm btn-outline-secondary p-0" style="width: 28px; height: 28px;" ${x.qte <= 0 ? 'disabled' : ''} onclick="adjQte(${x.id}, -1)">−</button>
+              <span class="fw-bold text-center ${qteColor}" style="min-width: 30px;">${x.qte}</span>
+              <button class="btn btn-sm btn-outline-secondary p-0" style="width: 28px; height: 28px;" onclick="adjQte(${x.id}, 1)">+</button>
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-success" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Comptant')" title="Vente Comptant">💵</button>
+              <button class="btn btn-outline-primary" ${x.qte <= 0 ? 'disabled' : ''} onclick="vendDirect(${x.id}, 'Interac')" title="Vente Interac">📱</button>
+              <button class="btn btn-outline-secondary" onclick="openEditArt(${x.id},'${safeNom}',${x.qte},${x.prix},'${safeCat}')" title="Modifier">✏️</button>
+              <button class="btn btn-outline-danger" onclick="delA(${x.id},'${safeNom}')" title="Supprimer">🗑️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="text-muted py-2">Aucun article trouvé</div>';
 }
 
 </script>
