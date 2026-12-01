@@ -50,7 +50,7 @@ function enregistrerVenteLibre(pin, dateStr, evt, description, prix, paiement, i
         if (String(r.at(0)) === String(item.id)) {
           const newQte = Math.max(0, Number(r.at(2)) - (Number(item.qte) || 1));
           sInv.getRange(i + 2, 3).setValue(newQte);
-          d[i][2] = newQte;
+          d.at(i)[2] = newQte;
           break;
         }
       }

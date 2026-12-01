@@ -115,11 +115,6 @@ function drawCategories(d) {
 // ----------------------------------------------------------------------------------------------------
 
 function drawMarcheGrid(invTrie) {
-  if ($('vlArtSel')) {
-    $('vlArtSel').innerHTML = '<option value="">-- Choisir un article en stock --</option>' +
-      invTrie.filter(x => x.qte > 0).map(x => `<option value="${x.id}">${x.nom} (${x.prix} $ - Reste: ${x.qte})</option>`).join('');
-  }
-
   const qM = normStr($('searchMarche') ? $('searchMarche').value : '');
   const hideZero = $('hideOutOfStock') && $('hideOutOfStock').checked;
   const invMarche = invTrie.filter(x =>
@@ -128,11 +123,19 @@ function drawMarcheGrid(invTrie) {
     (!qM || normStr(x.nom).includes(qM))
   );
 
-  $('grid').innerHTML = invMarche.map(x => `
-    <button class="item-btn" ${x.qte <= 0 ? 'disabled' : ''} onclick="vend(${x.id})">
-      <b>${x.nom}</b><br>${x.prix} $<br><small class="text-muted">Reste : ${x.qte}</small>
-    </button>
-  `).join('') || '<div class="text-muted">Aucun article dans cette catégorie</div>';
+  $('grid').innerHTML = invMarche.map(x => {
+    const inLot = lotItems.find(item => String(item.id) === String(x.id));
+    const qteLot = inLot ? inLot.qte : 0;
+    const resteDispo = x.qte - qteLot;
+    const badgeLot = qteLot > 0 ? `<span class="badge bg-dark mb-1">🛒 ×${qteLot}</span><br>` : '';
+    const borderStyle = qteLot > 0 ? 'style="border: 2px solid #8b3a62; background-color: #fdf8fa;"' : '';
+
+    return `
+      <button class="item-btn" ${borderStyle} ${resteDispo <= 0 ? 'disabled' : ''} onclick="vend(${x.id})">
+        ${badgeLot}<b>${x.nom}</b><br>${x.prix} $<br><small class="text-muted">Reste : ${resteDispo}</small>
+      </button>
+    `;
+  }).join('') || '<div class="text-muted">Aucun article dans cette catégorie</div>';
 }
 
 function drawM() {

@@ -89,39 +89,3 @@
     </div>
   </div>
 </div>
-
-<div class="modal fade" id="modalVenteLibre" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title brand-color">Vente libre / Lot spécial</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <label class="form-label small fw-bold text-muted">Articles du stock inclus (optionnel) :</label>
-        <div class="input-group input-group-sm mb-2">
-          <select id="vlArtSel" class="form-select"></select>
-          <button type="button" class="btn btn-outline-secondary fw-bold" onclick="addLotItem()">+ Ajouter</button>
-        </div>
-        <ul id="vlItemsList" class="list-group list-group-flush mb-2 small"></ul>
-
-        <div id="vlRegularTotalBox" class="text-end small text-muted mb-3 d-none">
-          Prix régulier cumulé : <b id="vlRegularTotal" class="text-dark">0 $</b>
-        </div>
-
-        <div class="mb-2">
-          <label class="form-label">Description de la vente</label>
-          <input id="vlDesc" class="form-control" placeholder="Ex: Lot de 3 tuques ou article spécial">
-        </div>
-        <div class="mb-2">
-          <label class="form-label">Montant total encaissé ($)</label>
-          <input id="vlPrix" type="number" step="0.01" class="form-control" placeholder="0.00">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-        <button type="button" class="btn btn-brand" onclick="addVenteLibre()">Enregistrer la vente</button>
-      </div>
-    </div>
-  </div>
-</div>
