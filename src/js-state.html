@@ -20,19 +20,37 @@ const nowStr = () => {
 };
 const normStr = str => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+function showBlockedScreen(msg) {
+  localStorage.removeItem('marche_app_pin');
+  showLoad(false);
+  if ($('appContainer')) $('appContainer').classList.add('d-none');
+  if ($('errMsg') && msg) $('errMsg').innerText = msg;
+  if ($('errScreen')) $('errScreen').classList.remove('d-none');
+}
+
+function demanderPin(msg) {
+  showBlockedScreen(msg || "Clé d'accès manquante ou invalide. Veuillez scanner votre code QR officiel.");
+}
+
 function chargerDonnees(pinSaisi) {
-  APP_PIN = pinSaisi;
+  APP_PIN = String(pinSaisi || '').trim();
+  if (!APP_PIN) {
+    showBlockedScreen("Clé d'accès manquante. Veuillez scanner votre code QR officiel.");
+    return;
+  }
+
   showLoad(true);
   google.script.run
     .withSuccessHandler(data => {
       localStorage.setItem('marche_app_pin', APP_PIN);
+      if ($('errScreen')) $('errScreen').classList.add('d-none');
+      if ($('appContainer')) $('appContainer').classList.remove('d-none');
       draw(data);
       showLoad(false);
     })
     .withFailureHandler(err => {
-      showLoad(false);
-      localStorage.removeItem('marche_app_pin');
-      demanderPin(err.message.includes('PIN') ? 'Code PIN incorrect. Réessayez :' : err.message);
+      const m = (err && err.message) ? err.message : String(err);
+      showBlockedScreen(m);
     })
     .getData(APP_PIN);
 }

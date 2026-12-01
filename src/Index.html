@@ -7,196 +7,210 @@
   <?!= include('Stylesheet'); ?>
 </head>
 <body class="container py-3" style="max-width: 800px;">
+
   <div id="loader" class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center" style="background: rgba(255,255,255,0.85); z-index: 2000;">
     <div class="spinner-border mb-2" style="color: #8b3a62; width: 3rem; height: 3rem;" role="status"></div>
     <span class="fw-bold brand-color">Chargement en cours...</span>
   </div>
 
-  <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mb-3">
-    <h5 class="brand-color fw-bold mb-0 text-truncate" style="min-width: 0;">🧵 Gestion de marché public</h5>
-    <div class="d-flex align-items-center gap-1 flex-shrink-0">
-      <ul class="nav nav-pills flex-nowrap gap-1 mb-0">
-        <li class="nav-item"><button type="button" class="nav-link active btn-sm py-1 px-2 text-nowrap" onclick="go('m', this)">🎄 Marché</button></li>
-        <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('v', this)">📊 Ventes</button></li>
-        <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('i', this)">📦 Inventaire</button></li>
-      </ul>
-      <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openDoc()" title="Aide & Code QR">❓</button>
-    </div>
-  </div>
-
-  <!-- SECTION MARCHÉ -->
-  <div id="m" class="sec">
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <label class="form-label fw-bold mb-0">Événement en cours :</label>
-          <button class="btn btn-sm btn-brand" data-bs-toggle="modal" data-bs-target="#modalNewEvt">+ Nouveau</button>
-        </div>
-        <div class="row g-2">
-          <div class="col-12 col-sm-6">
-            <select id="sEvt" class="form-select" onchange="syncD(); drawM();"></select>
-          </div>
-          <div class="col-7 col-sm-3">
-            <input type="date" id="eDate" class="form-control">
-          </div>
-          <div class="col-5 col-sm-3">
-            <button class="btn btn-outline-secondary w-100 text-nowrap" onclick="upD()">Modifier date</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <div class="input-group mb-2">
-          <span class="input-group-text bg-white">🔍</span>
-          <input id="searchMarche" class="form-control border-start-0" placeholder="Chercher un article..." oninput="draw(D)">
-          <button class="btn btn-outline-secondary" onclick="$('searchMarche').value=''; draw(D)">✕</button>
-        </div>
-
-        <div class="form-check form-switch mb-3">
-          <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="draw(D)" checked>
-          <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés (Reste : 0)</label>
-        </div>
-
-        <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
-
-        <!-- MODE DE PAIEMENT ACTIF -->
-        <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3 border">
-          <span class="small fw-bold text-muted">Paiement :</span>
-          <div class="btn-group btn-group-sm" role="group">
-            <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
-            <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
-            <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
-            <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
-          </div>
-        </div>
-
-        <div id="grid" class="grid">Chargement...</div>
-        
-        <hr class="my-4">
-        <h5 class="brand-color mb-3">Dernières ventes (cet événement)</h5>
-        <div id="tMarcheVentes" class="list-group list-group-flush"></div>
+  <!-- ÉCRAN D'ERREUR / ACCÈS REFUSÉ -->
+  <div id="errScreen" class="py-5 text-center d-none">
+    <div class="card shadow-sm mx-auto" style="max-width: 420px;">
+      <div class="card-body p-4">
+        <h3 class="text-danger mb-3">🔒 Accès refusé</h3>
+        <p id="errMsg" class="text-muted mb-0">Clé d'accès manquante ou invalide. Veuillez scanner votre code QR officiel.</p>
       </div>
     </div>
   </div>
+  
+  <!-- APPLICATION PRINCIPALE (MASQUÉE TANT QUE LE PIN N'EST PAS VALIDÉ) -->
+  <div id="appContainer" class="d-none">
+    <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mb-3">
+      <h5 class="brand-color fw-bold mb-0 text-truncate" style="min-width: 0;">🧵 Gestion de marché public</h5>
+      <div class="d-flex align-items-center gap-1 flex-shrink-0">
+        <ul class="nav nav-pills flex-nowrap gap-1 mb-0">
+          <li class="nav-item"><button type="button" class="nav-link active btn-sm py-1 px-2 text-nowrap" onclick="go('m', this)">🎄 Marché</button></li>
+          <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('v', this)">📊 Ventes</button></li>
+          <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('i', this)">📦 Inventaire</button></li>
+        </ul>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openDoc()" title="Aide & Code QR">❓</button>
+      </div>
+    </div>
 
-  <!-- SECTION VENTES -->
-  <div id="v" class="sec d-none">
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <div class="row g-2 mb-3">
-          <div class="col-4">
-            <label class="form-label small text-muted mb-1">Année</label>
-            <select id="fYear" class="form-select" onchange="drawV()"></select>
+    <!-- SECTION MARCHÉ -->
+    <div id="m" class="sec">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label fw-bold mb-0">Événement en cours :</label>
+            <button class="btn btn-sm btn-brand" data-bs-toggle="modal" data-bs-target="#modalNewEvt">+ Nouveau</button>
           </div>
-          <div class="col-8">
-            <label class="form-label small text-muted mb-1">Événement</label>
-            <select id="fEvt" class="form-select" onchange="drawV()"></select>
-          </div>
-        </div>
-        <div class="row g-2 text-center mb-2">
-          <div class="col-4"><div class="kpi-box">Ventes<b id="kTot">0 $</b></div></div>
-          <div class="col-4"><div class="kpi-box">Articles<b id="kCnt">0</b></div></div>
-          <div class="col-4"><div class="kpi-box">Valeur Stock<b id="kStockVal">0 $</b></div></div>
-        </div>
-        <div class="row g-2 text-center">
-          <div class="col-6"><div class="kpi-box" style="background:#f1f8f4;">💵 Comptant<b id="kCash" class="text-success">0 $</b></div></div>
-          <div class="col-6"><div class="kpi-box" style="background:#f0f6fc;">📱 Interac<b id="kInterac" class="text-primary">0 $</b></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TOP 5 MEILLEURS VENDEURS -->
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5 class="brand-color mb-2">🏆 Top 5 des meilleurs vendeurs</h5>
-        <div id="tTop5"></div>
-      </div>
-    </div>
-
-    <!-- COMPARATIF PAR ÉVÉNEMENT -->
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5 class="brand-color mb-2">📅 Rendement par événement</h5>
-        <div class="table-responsive">
-          <table class="table table-sm align-middle mb-0">
-            <thead class="table-light"><tr><th>Événement</th><th class="text-center">Vendus</th><th class="text-end">Total</th></tr></thead>
-            <tbody id="tByEvt"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- DÉTAIL PAR ARTICLE -->
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5 class="brand-color">Par article</h5>
-        <table class="table table-sm mb-0"><thead class="table-light"><tr><th>Article</th><th>Qté</th><th>Total</th></tr></thead><tbody id="tRes"></tbody></table>
-      </div>
-    </div>
-
-    <!-- HISTORIQUE COMPLET -->
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h5 class="brand-color">Détail complet</h5>
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Date</th><th>Événement</th><th>Article</th><th>Prix</th><th></th></tr></thead>
-            <tbody id="tDet"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SECTION INVENTAIRE -->
-  <div id="i" class="sec d-none">
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <div class="row g-2">
-          <div class="col-12 col-sm-4"><input id="aNom" class="form-control" placeholder="Nom de l'article"></div>
-          <div class="col-12 col-sm-3"><select id="aCat" class="form-select"></select></div>
-          <div class="col-6 col-sm-2"><input id="aQte" type="number" class="form-control" placeholder="Qté"></div>
-          <div class="col-6 col-sm-1"><input id="aPrx" type="number" class="form-control" placeholder="$"></div>
-          <div class="col-12 col-sm-2"><button class="btn btn-brand w-100" onclick="addA()">Ajouter</button></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <h5 class="brand-color mb-0">Stock actuel</h5>
-          <div class="d-flex align-items-center flex-wrap gap-2">
-            <span class="badge rounded-pill" style="background-color: #8b3a62; font-size: 0.85rem;">
-              <span id="invTotalTypes">0</span> modèles (<span id="invTotalUnits">0</span> en stock)
-            </span>
-            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️ Catégories</button>
-            <button class="btn btn-sm btn-outline-dark" onclick="printSheet()">🖨️ Fiche PDF</button>
+          <div class="row g-2">
+            <div class="col-12 col-sm-6">
+              <select id="sEvt" class="form-select" onchange="syncD(); drawM();"></select>
+            </div>
+            <div class="col-7 col-sm-3">
+              <input type="date" id="eDate" class="form-control">
+            </div>
+            <div class="col-5 col-sm-3">
+              <button class="btn btn-outline-secondary w-100 text-nowrap" onclick="upD()">Modifier date</button>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div class="input-group mb-2">
-          <span class="input-group-text bg-white">🔍</span>
-          <input id="searchInv" class="form-control border-start-0" placeholder="Filtrer l'inventaire..." oninput="draw(D)">
-          <button class="btn btn-outline-secondary" onclick="$('searchInv').value=''; draw(D)">✕</button>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="input-group mb-2">
+            <span class="input-group-text bg-white">🔍</span>
+            <input id="searchMarche" class="form-control border-start-0" placeholder="Chercher un article..." oninput="draw(D)">
+            <button class="btn btn-outline-secondary" onclick="$('searchMarche').value=''; draw(D)">✕</button>
+          </div>
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="draw(D)" checked>
+            <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés (Reste : 0)</label>
+          </div>
+
+          <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+          <!-- MODE DE PAIEMENT ACTIF -->
+          <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3 border">
+            <span class="small fw-bold text-muted">Paiement :</span>
+            <div class="btn-group btn-group-sm" role="group">
+              <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
+              <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
+              <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
+              <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
+            </div>
+          </div>
+
+          <div id="grid" class="grid">Chargement...</div>
+          
+          <hr class="my-4">
+          <h5 class="brand-color mb-3">Dernières ventes (cet événement)</h5>
+          <div id="tMarcheVentes" class="list-group list-group-flush"></div>
         </div>
-
-        <div class="form-check form-switch mb-3">
-          <input class="form-check-input" type="checkbox" id="filterLowStock" onchange="draw(D)">
-          <label class="form-check-label small text-muted" for="filterLowStock">Afficher uniquement le stock faible / épuisé (≤ 2)</label>
-        </div>
-
-        <!-- BOUTONS DE FILTRE PAR CATÉGORIE (INVENTAIRE) -->
-        <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-3"></div>
-
-        <!-- LISTE D'INVENTAIRE ADAPTÉE MOBILE -->
-        <div id="tInv" class="list-group list-group-flush"></div>
-
       </div>
     </div>
-  </div>
+
+    <!-- SECTION VENTES -->
+    <div id="v" class="sec d-none">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label small text-muted mb-1">Année</label>
+              <select id="fYear" class="form-select" onchange="drawV()"></select>
+            </div>
+            <div class="col-8">
+              <label class="form-label small text-muted mb-1">Événement</label>
+              <select id="fEvt" class="form-select" onchange="drawV()"></select>
+            </div>
+          </div>
+          <div class="row g-2 text-center mb-2">
+            <div class="col-4"><div class="kpi-box">Ventes<b id="kTot">0 $</b></div></div>
+            <div class="col-4"><div class="kpi-box">Articles<b id="kCnt">0</b></div></div>
+            <div class="col-4"><div class="kpi-box">Valeur Stock<b id="kStockVal">0 $</b></div></div>
+          </div>
+          <div class="row g-2 text-center">
+            <div class="col-6"><div class="kpi-box" style="background:#f1f8f4;">💵 Comptant<b id="kCash" class="text-success">0 $</b></div></div>
+            <div class="col-6"><div class="kpi-box" style="background:#f0f6fc;">📱 Interac<b id="kInterac" class="text-primary">0 $</b></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP 5 MEILLEURS VENDEURS -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="brand-color mb-2">🏆 Top 5 des meilleurs vendeurs</h5>
+          <div id="tTop5"></div>
+        </div>
+      </div>
+
+      <!-- COMPARATIF PAR ÉVÉNEMENT -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="brand-color mb-2">📅 Rendement par événement</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light"><tr><th>Événement</th><th class="text-center">Vendus</th><th class="text-end">Total</th></tr></thead>
+              <tbody id="tByEvt"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DÉTAIL PAR ARTICLE -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="brand-color">Par article</h5>
+          <table class="table table-sm mb-0"><thead class="table-light"><tr><th>Article</th><th>Qté</th><th>Total</th></tr></thead><tbody id="tRes"></tbody></table>
+        </div>
+      </div>
+
+      <!-- HISTORIQUE COMPLET -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="brand-color">Détail complet</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th>Date</th><th>Événement</th><th>Article</th><th>Prix</th><th></th></tr></thead>
+              <tbody id="tDet"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION INVENTAIRE -->
+    <div id="i" class="sec d-none">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-12 col-sm-4"><input id="aNom" class="form-control" placeholder="Nom de l'article"></div>
+            <div class="col-12 col-sm-3"><select id="aCat" class="form-select"></select></div>
+            <div class="col-6 col-sm-2"><input id="aQte" type="number" class="form-control" placeholder="Qté"></div>
+            <div class="col-6 col-sm-1"><input id="aPrx" type="number" class="form-control" placeholder="$"></div>
+            <div class="col-12 col-sm-2"><button class="btn btn-brand w-100" onclick="addA()">Ajouter</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="brand-color mb-0">Stock actuel</h5>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span class="badge rounded-pill" style="background-color: #8b3a62; font-size: 0.85rem;">
+                <span id="invTotalTypes">0</span> modèles (<span id="invTotalUnits">0</span> en stock)
+              </span>
+              <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️ Catégories</button>
+              <button class="btn btn-sm btn-outline-dark" onclick="printSheet()">🖨️ Fiche PDF</button>
+            </div>
+          </div>
+
+          <div class="input-group mb-2">
+            <span class="input-group-text bg-white">🔍</span>
+            <input id="searchInv" class="form-control border-start-0" placeholder="Filtrer l'inventaire..." oninput="draw(D)">
+            <button class="btn btn-outline-secondary" onclick="$('searchInv').value=''; draw(D)">✕</button>
+          </div>
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="filterLowStock" onchange="draw(D)">
+            <label class="form-check-label small text-muted" for="filterLowStock">Afficher uniquement le stock faible / épuisé (≤ 2)</label>
+          </div>
+
+          <!-- BOUTONS DE FILTRE PAR CATÉGORIE (INVENTAIRE) -->
+          <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+          <!-- LISTE D'INVENTAIRE ADAPTÉE MOBILE -->
+          <div id="tInv" class="list-group list-group-flush"></div>
+
+        </div>
+      </div>
+    </div>
+  </div> <!-- FIN appContainer -->
 
   <?!= include('modals'); ?>
   <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
