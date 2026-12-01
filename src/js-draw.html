@@ -41,8 +41,7 @@ function draw(d) {
 function drawMeta(d) {
   if (d.titre) {
     document.title = d.titre;
-    const h5 = document.querySelector('h5.brand-color');
-    if (h5) h5.innerText = d.titre;
+    document.querySelectorAll('.app-title').forEach(el => { el.innerText = d.titre; });
     const firstChar = Array.from(d.titre.trim()).at(0);
     if (firstChar) setEmojiFavicon(firstChar);
   }

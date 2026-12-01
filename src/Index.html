@@ -3,8 +3,7 @@
 
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <?!= include('Stylesheet'); ?>
 </head>
@@ -12,9 +11,7 @@
 <body class="container py-3" style="max-width: 800px;">
 
   <!-- LOADER -->
-  <div id="loader"
-    class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center"
-    style="background: rgba(255,255,255,0.85); z-index: 2000;">
+  <div id="loader" class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center" style="background: rgba(255,255,255,0.85); z-index: 2000;">
     <div class="spinner-border mb-2" style="color: #8b3a62; width: 3rem; height: 3rem;" role="status"></div>
     <span class="fw-bold brand-color">Chargement en cours...</span>
   </div>
@@ -33,36 +30,33 @@
   <!-- APPLICATION PRINCIPALE (MASQUÉE TANT QUE LE PIN N'EST PAS VALIDÉ) -->
   <div id="appContainer" class="d-none">
 
-    <!-- EN-TÊTE -->
+    <!-- TITRE COMPACT VISIBLE UNIQUEMENT SUR CELLULAIRE -->
+    <div class="d-sm-none text-center mb-1">
+      <span class="app-title brand-color fw-bold small">🧵 Gestion de marché public</span>
+    </div>
+
+    <!-- EN-TÊTE NAVIGATION -->
     <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mb-3">
-      <h5 class="brand-color fw-bold mb-0 text-truncate" style="min-width: 0;">🧵 Gestion de marché public</h5>
-      <div class="d-flex align-items-center gap-1 flex-shrink-0">
+      <h5 class="app-title brand-color fw-bold mb-0 text-truncate d-none d-sm-block" style="min-width: 0;">🧵 Gestion de marché public</h5>
+      <div class="d-flex align-items-center justify-content-between gap-1 flex-grow-1 flex-sm-grow-0 flex-shrink-0">
         <ul class="nav nav-pills flex-nowrap gap-1 mb-0">
-          <li class="nav-item"><button type="button" class="nav-link active btn-sm py-1 px-2 text-nowrap"
-              onclick="go('m', this)">🎄 Marché</button></li>
-          <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap"
-              onclick="go('v', this)">📊 Ventes</button></li>
-          <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap"
-              onclick="go('i', this)">📦 Inventaire</button></li>
+          <li class="nav-item"><button type="button" class="nav-link active btn-sm py-1 px-2 text-nowrap" onclick="go('m', this)">🎄 Marché</button></li>
+          <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('v', this)">📊 Ventes</button></li>
+          <li class="nav-item"><button type="button" class="nav-link btn-sm py-1 px-2 text-nowrap" onclick="go('i', this)">📦 Inventaire</button></li>
         </ul>
-        <button type="button"
-          class="btn btn-link brand-color p-1 ms-1 d-inline-flex align-items-center text-decoration-none opacity-75"
-          onclick="openDoc()" title="Guide d'utilisation & Code QR">
+        <button type="button" class="btn btn-link brand-color p-1 ms-1 d-inline-flex align-items-center text-decoration-none opacity-75" onclick="openDoc()" title="Guide d'utilisation & Code QR">
           <svg xmlns="http://w3.org" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
             <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-            <path
-              d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94" />
+            <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94" />
           </svg>
         </button>
       </div>
     </div>
 
     <!-- BANDEAU FILE D'ATTENTE HORS-LIGNE -->
-    <div id="syncBanner"
-      class="alert alert-warning py-2 px-3 mb-3 d-none d-flex justify-content-between align-items-center gap-2">
+    <div id="syncBanner" class="alert alert-warning py-2 px-3 mb-3 d-none d-flex justify-content-between align-items-center gap-2">
       <small id="syncMsg" class="fw-bold mb-0">⏳ 0 vente(s) en attente de réseau</small>
-      <button type="button" class="btn btn-sm btn-warning fw-bold py-0 px-2"
-        onclick="flushQueue()">Synchroniser</button>
+      <button type="button" class="btn btn-sm btn-warning fw-bold py-0 px-2" onclick="flushQueue()">Synchroniser</button>
     </div>
 
     <!-- SECTIONS -->
@@ -74,12 +68,8 @@
 
   <?!= include('html-modals'); ?>
 
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-    integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-    crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
-    integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y"
-    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
   <script>
     const URL_PIN = "<?= urlPin ?>";
     const PARENT_URL = "<?= parentUrl ?>";
