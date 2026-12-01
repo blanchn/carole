@@ -40,6 +40,94 @@ function vendDirect(id, mode) {
   executerVente(id, mode || 'Comptant');
 }
 
+let lotItems = [];
+
+function addLotItem() {
+  const id = $('vlArtSel').value;
+  if (!id) return;
+  const art = (D.inventaire || []).find(x => String(x.id) === String(id));
+  if (!art) return;
+
+  const existing = lotItems.find(x => String(x.id) === String(id));
+  if (existing) {
+    if (existing.qte < art.qte) existing.qte++;
+  } else {
+    lotItems.push({ id: art.id, nom: art.nom, prix: art.prix, qte: 1 });
+  }
+  $('vlArtSel').value = '';
+  renderLotItems();
+}
+
+function removeLotItem(idx) {
+  lotItems.splice(idx, 1);
+  renderLotItems();
+}
+
+function renderLotItems() {
+  $('vlItemsList').innerHTML = lotItems.map((x, idx) => `
+    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-1">
+      <span><b>${x.qte}×</b> ${x.nom} <span class="text-muted">(${x.prix * x.qte} $)</span></span>
+      <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="removeLotItem(${idx})">✕</button>
+    </li>
+  `).join('');
+
+  if (lotItems.length > 0) {
+    $('vlDesc').value = 'Lot : ' + lotItems.map(x => `${x.qte}x ${x.nom}`).join(', ');
+    const totalNormal = lotItems.reduce((s, x) => s + (x.prix * x.qte), 0);
+    if (!$('vlPrix').value) $('vlPrix').value = totalNormal;
+  }
+}
+
+function addVenteLibre() {
+  const desc = $('vlDesc').value.trim();
+  const prix = Number($('vlPrix').value);
+  if (!desc || isNaN(prix) || prix <= 0) {
+    alert('Veuillez entrer une description et un montant valide.');
+    return;
+  }
+
+  const evt = $('sEvt').value;
+  const payEl = document.querySelector('input[name="payMode"]:checked');
+  const paiement = payEl ? payEl.value : 'Comptant';
+  const dStr = nowStr();
+
+  // Copie des articles liés au lot pour déduire le stock localement et l'envoyer au serveur
+  const itemsToSend = lotItems.map(x => ({ id: x.id, qte: x.qte }));
+  itemsToSend.forEach(item => {
+    const art = (D.inventaire || []).find(x => String(x.id) === String(item.id));
+    if (art) art.qte = Math.max(0, (Number(art.qte) || 0) - item.qte);
+  });
+
+  // Ajout immédiat à la liste des ventes et mise à jour de l'écran
+  D.ventes.push({ date: dStr, evenement: evt, article: desc, prix, paiement });
+  draw(D);
+
+  // Réinitialisation complète de la modale
+  lotItems = [];
+  if ($('vlItemsList')) $('vlItemsList').innerHTML = '';
+  $('vlDesc').value = '';
+  $('vlPrix').value = '';
+  const modalEl = $('modalVenteLibre');
+  const modalInst = bootstrap.Modal.getInstance(modalEl);
+  if (modalInst) modalInst.hide();
+
+  const payload = { libre: true, dateStr: dStr, evt, nom: desc, prix, paiement, items: itemsToSend };
+
+  if (!navigator.onLine) {
+    enqueueVente(payload);
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(() => {
+      localStorage.setItem(getCacheKey(), JSON.stringify(D));
+    })
+    .withFailureHandler(() => {
+      enqueueVente(payload);
+    })
+    .enregistrerVenteLibre(APP_PIN, dStr, evt, desc, prix, paiement, itemsToSend);
+}
+
 function adjQte(id, delta) {
   const item = D.inventaire.find(x => x.id == id);
   if (!item) return;
@@ -481,7 +569,7 @@ function flushQueue() {
   isFlushing = true;
   const next = q.at(0);
 
-  google.script.run
+  const runner = google.script.run
     .withSuccessHandler(() => {
       const updated = getQueue().slice(1);
       saveQueue(updated);
@@ -495,8 +583,13 @@ function flushQueue() {
     .withFailureHandler(() => {
       isFlushing = false;
       updateSyncBanner();
-    })
-    .enregistrerVente(APP_PIN, next.dateStr, next.evt, next.id, next.nom, next.prix, next.paiement);
+    });
+
+  if (next.libre) {
+    runner.enregistrerVenteLibre(APP_PIN, next.dateStr, next.evt, next.nom, next.prix, next.paiement, next.items || []);
+  } else {
+    runner.enregistrerVente(APP_PIN, next.dateStr, next.evt, next.id, next.nom, next.prix, next.paiement);
+  }
 }
 
 window.addEventListener('online', () => flushQueue());

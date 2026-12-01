@@ -35,21 +35,41 @@
 
         <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
 
-        <!-- MODE DE PAIEMENT ACTIF -->
-        <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3 border">
-        <span class="small fw-bold text-muted">Paiement :</span>
-        <div class="btn-group btn-group-sm" role="group">
-            <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
-            <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
-            <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
-            <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
-        </div>
+        <!-- MODE DE PAIEMENT ACTIF & VENTE LIBRE -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 bg-light rounded p-2 mb-3 border">
+            <div class="d-flex align-items-center gap-2">
+            <span class="small fw-bold text-muted">Paiement :</span>
+            <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
+                <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
+                <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
+                <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
+            </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" data-bs-toggle="modal" data-bs-target="#modalVenteLibre">+ Vente libre</button>
         </div>
 
         <div id="grid" class="grid">Chargement...</div>
+
+
         
         <hr class="my-4">
+
+        <!-- BILAN DE CAISSE DE L'ÉVÉNEMENT EN COURS -->
+        <div class="row g-2 text-center mb-3">
+            <div class="col-4">
+            <div class="kpi-box">Total marché<b id="mTot" class="brand-color">0 $</b></div>
+            </div>
+            <div class="col-4">
+            <div class="kpi-box" style="background:#f1f8f4;">💵 Caisse<b id="mCash" class="text-success">0 $</b></div>
+            </div>
+            <div class="col-4">
+            <div class="kpi-box" style="background:#f0f6fc;">📱 Interac<b id="mInterac" class="text-primary">0 $</b></div>
+            </div>
+        </div>
+
         <h5 class="brand-color mb-3">Dernières ventes (cet événement)</h5>
+
         <div id="tMarcheVentes" class="list-group list-group-flush"></div>
     </div>
     </div>

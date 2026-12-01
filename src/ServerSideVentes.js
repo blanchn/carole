@@ -38,6 +38,33 @@ function enregistrerVente(pin, dateStr, evt, id, nomArticle, prix, paiement) {
   }
 }
 
+function enregistrerVenteLibre(pin, dateStr, evt, description, prix, paiement, items) {
+  const ss = getContext(pin);
+  if (Array.isArray(items) && items.length > 0) {
+    const sInv = ss.getSheetByName('Inventaire');
+    const d = sInv.getRange('A2:C500').getValues();
+    items.forEach(item => {
+      for (let i = 0; i < d.length; i++) {
+        const r = d.at(i);
+        if (!r.at(0)) break;
+        if (String(r.at(0)) === String(item.id)) {
+          const newQte = Math.max(0, Number(r.at(2)) - (Number(item.qte) || 1));
+          sInv.getRange(i + 2, 3).setValue(newQte);
+          d[i][2] = newQte;
+          break;
+        }
+      }
+    });
+  }
+  ss.getSheetByName('Ventes').appendRow([
+    String(dateStr),
+    String(evt),
+    String(description),
+    Number(prix),
+    String(paiement || 'Comptant')
+  ]);
+}
+
 function annulerVente(pin, dateStr, evt, nomArticle) {
   const ss = getContext(pin);
   const sVnt = ss.getSheetByName('Ventes');

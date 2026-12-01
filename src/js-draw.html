@@ -20,7 +20,6 @@ function setEmojiFavicon(emoji) {
 
 function draw(d) {
   D = d;
-
   if (d.titre) {
     document.title = d.titre;
     const h5 = document.querySelector('h5.brand-color');
@@ -28,7 +27,6 @@ function draw(d) {
     const firstChar = Array.from(d.titre.trim()).at(0);
     if (firstChar) setEmojiFavicon(firstChar);
   }
-
   if ($('chkTaxes')) $('chkTaxes').checked = Boolean(d.taxesIncluses);
 
   const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -92,6 +90,11 @@ function draw(d) {
     String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' })
   );
 
+  if ($('vlArtSel')) {
+    $('vlArtSel').innerHTML = '<option value="">-- Choisir un article en stock --</option>' +
+      invTrie.filter(x => x.qte > 0).map(x => `<option value="${x.id}">${x.nom} (${x.prix} $ - Reste: ${x.qte})</option>`).join('');
+  }
+
   if ($('invTotalTypes')) $('invTotalTypes').innerText = invTrie.length;
   if ($('invTotalUnits')) $('invTotalUnits').innerText = invTrie.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
 
@@ -150,6 +153,15 @@ function draw(d) {
 
 function drawM() {
   const list = (D.ventes || []).filter(x => x.evenement === $('sEvt').value);
+
+  const tot = list.reduce((s, x) => s + (Number(x.prix) || 0), 0);
+  const cash = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
+  const interac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
+
+  if ($('mTot')) $('mTot').innerText = tot + ' $';
+  if ($('mCash')) $('mCash').innerText = cash + ' $';
+  if ($('mInterac')) $('mInterac').innerText = interac + ' $';
+
   $('tMarcheVentes').innerHTML = [...list].reverse().map(x => {
     const iconPay = x.paiement === 'Interac' ? '📱' : '💵';
     const safeEvt = String(x.evenement).replace(/'/g, "\\'");
