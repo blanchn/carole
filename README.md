@@ -1,80 +1,54 @@
-# 🧵 Gestion de Marché Public — Application Multi-Commerçants
+# 🧵 Gestion de Marché Public — Application PWA Multi-Locataire
 
-Application web mobile-first conçue pour les artisans et commerçants en marchés publics. Elle permet de gérer l'inventaire, d'enregistrer les ventes en temps réel (même sans connexion Wi-Fi), d'analyser les statistiques par événement et d'exporter les données comptables (compatibles QuickBooks), le tout propulsé gratuitement par **GitHub Pages** et **Google Apps Script**.
+Application web progressive (PWA) légère et installable sur mobile, conçue pour les artisans, créateurs et exposants en marchés publics ou salons. Elle permet de gérer l'inventaire, d'enregistrer les ventes sur place en un clic (ou en lot avec rabais) et d'analyser le rendement financier, en utilisant **Google Sheets** comme base de données.
 
 ---
 
 ## ✨ Fonctionnalités principales
 
-### 1. 🎄 Onglet Marché (Point de vente rapide)
-* **Sélection automatique de l'événement :** Détecte automatiquement le marché du jour (avec création rapide `+ Nouveau` et modification de date).
-* **Encaissement en 1 clic :** Sélection du mode de paiement (**💵 Comptant** ou **📱 Interac**), filtrage par catégories et recherche instantanée.
-* **Mode résilient « Sans Wi-Fi » (Hors-ligne) :** En cas de coupure réseau, l'application fonctionne sur son cache local et empile les ventes dans une file d'attente (`⏳ ventes en attente de réseau`), puis les synchronise automatiquement avec Google Sheets dès le retour du signal.
-* **Correction d'erreur immédiate :** Annulation rapide dans *Dernières ventes* avec remise en stock automatique.
+### 1. 🎄 Onglet Marché (Point de vente sur place)
+* **Sélection automatique de l'événement :** Détecte automatiquement le marché du jour ou permet d'en créer un nouveau (`+ Nouveau`).
+* **Vente rapide en 1 clic :** Sélection du mode de paiement (**💵 Comptant** ou **📱 Interac**), recherche instantanée sans accents, filtrage par catégorie et masquage automatique des articles épuisés.
+* **🛒 Mode Lot sur la grille :** Interrupteur permettant de composer un panier multi-articles directement depuis les boutons de la grille, avec calcul en temps réel de la **valeur régulière**, du **rabais accordé** et déduction automatique du stock lors de l'encaissement.
+* **Bilan de caisse en direct :** Suivi instantané du **Total du marché**, de l'argent **💵 Comptant en caisse** et des virements **📱 Interac reçus** pour l'événement sélectionné.
+* **Annulation rapide :** Bouton `🗑️` dans l'historique récent pour annuler une erreur de saisie et remettre l'article en stock.
 
 ### 2. 📊 Onglet Ventes & Comptabilité
-* **Indicateurs clés :** Total des ventes, nombre d'articles vendus, valeur du stock restant, et répartition **💵 Comptant vs 📱 Interac**.
-* **Analyses visuelles :** Classement **Top 5 des meilleurs vendeurs** et tableau comparatif du **rendement par événement**.
-* **Export CSV Comptable (QuickBooks / Excel) :** Téléchargement instantané des ventes filtrées par année et par événement.
-* **Option Taxes incluses (TPS 5 % / TVQ 9,975 %) :** Interrupteur interactif sauvegardé dans l'onglet `Configuration` (`B3`) qui calcule et ventile automatiquement le sous-total, la TPS et la TVQ dans le fichier CSV.
+* **Indicateurs clés (KPI) :** Total des ventes, nombre d'articles vendus, valeur totale de l'inventaire restant et répartition **Comptant vs Interac**.
+* **Analyses visuelles :** Classement **Top 5 des meilleurs vendeurs** avec barres de progression et tableau comparatif du **rendement par événement**.
+* **Export CSV & Taxes (TPS/TVQ) :** Téléchargement instantané d'un fichier `.csv` (UTF-8 BOM) compatible avec **QuickBooks, Wave, Sage et Excel**. Un interrupteur interactif **Taxes incluses (TPS/TVQ)** permet d'activer ou désactiver la ventilation automatique (`Sous-total`, `TPS 5 %`, `TVQ 9,975 %`) et sauvegarde la préférence dans Google Sheets.
 
-### 3. 📦 Onglet Inventaire & Fiche PDF
-* **Gestion complète du stock :** Ajustement rapide des quantités (`−` / `+`), ajout, modification, suppression et gestion des catégories (`🏷️ Catégories`).
-* **Vente hors marché :** Enregistrement direct d'une vente ponctuelle depuis la liste d'inventaire.
-* **Fiche de pointage PDF (`🖨️ Fiche PDF`) :** Génération d'une feuille imprimable avec cases à cocher (`☐`) correspondant exactement au stock disponible pour les lieux sans réseau.
+### 3. 📦 Onglet Inventaire
+* **Gestion mobile complète :** Ajustement rapide des quantités (`−` / `+`), modification des fiches produits, gestion des catégories (`🏷️ Catégories`) et filtres de stocks faibles (`≤ 2`).
+* **Vente hors marché :** Boutons `💵` et `📱` directement sur chaque ligne pour enregistrer une vente ponctuelle.
+* **🖨️ Fiche PDF hors-ligne :** Génération d'une feuille de pointage imprimable avec cases à cocher (`☐`) correspondant au stock exact pour les lieux sans réseau.
 
-### 4. 🔐 Architecture Multi-Commerçants & Personnalisation
-* **Isolation stricte des données :** Chaque commerçant dispose de son propre Google Sheet privé, relié au moteur central via un **Registre des tenants** (`MASTER_SHEET_ID`) et protégé par une clé secrète longue (`?pin=...`).
-* **Verrouillage de sécurité :** Écran de blocage (`🔒 Accès refusé`) si la clé est absente, invalide ou désactivée.
-* **Identité visuelle sur mesure :** Sous-dossiers dédiés sur GitHub Pages (`docs/carole/`, `docs/test/`, etc.) avec icônes Canva et manifestes PWA dédiés pour l'installation sur écran d'accueil iOS/Android.
-* **Guide & Code QR intégrés :** Bouton d'aide dans l'en-tête générant une page HTML autonome avec le code QR personnalisé du commerçant.
+### 4. 🛡️ Sécurité, Hors-Ligne & Aide intégrée
+* **Mode résilient « Sans Wi-Fi » :** Cache local des données au démarrage et **file d'attente automatique** (`#syncBanner`) qui stocke les ventes en cas de coupure réseau et les synchronise dès le retour du signal.
+* **Verrouillage par clé secrète :** Écran d'accès refusé si la clé (`?pin=...`) est manquante, invalide ou suspendue.
+* **Guide & Code QR intégrés :** Icône d'aide dans l'en-tête ouvrant le manuel d'utilisation avec le **code QR personnalisé** du commerçant pour une installation rapide sur iPhone et Android.
 
 ---
 
-## 🏗️ Architecture & Structure du projet
+## 🏗️ Architecture technique
 
-```text
-├── docs/                          # Vitrine PWA hébergée sur GitHub Pages
-│   ├── index.html                 # Redirection automatique vers ./carole/
-│   ├── carole/                    # Espace PWA dédié (icônes Canva + manifest)
-│   └── test/                      # Environnement de test isolé
-├── src/                           # Code source Google Apps Script (poussé via clasp)
-│   ├── Code.js                    # Routage, authentification (Registre des tenants) et lecture
-│   ├── ServerSideInventaire.js    # CRUD Inventaire
-│   ├── ServerSideVentes.js        # CRUD Événements et Ventes
-│   ├── ServerSideCategories.js    # CRUD Catégories
-│   ├── Index.html                 # Squelette principal, écran verrouillé et bandeau hors-ligne
-│   ├── html-marche.html           # Vue de l'onglet Marché
-│   ├── html-ventes.html           # Vue de l'onglet Ventes & Comptabilité
-│   ├── html-inventaire.html       # Vue de l'onglet Inventaire
-│   ├── html-modals.html           # Fenêtres modales Bootstrap
-│   ├── Stylesheet.html            # Feuille de style personnalisée
-│   ├── js-state.html              # État global, sécurité et cache local hors-ligne
-│   ├── js-draw.html               # Rendu dynamique de l'interface et des statistiques
-│   └── js-actions.html          # Actions utilisateur, file d'attente réseau, export CSV et QR
-├── deploy.sh                      # Script automatisé clasp push + deploy
-├── README.md                      # Documentation générale du projet
-└── README-ADMIN.md                # Procédure d'ajout et de gestion des commerçants (tenants)
+L'application repose sur une architecture hybride gratuite et sans serveur dédié :
+* **Frontend PWA (`docs/<commercant>/`) :** Hébergé sur **GitHub Pages**, chaque commerçant dispose de son sous-dossier contenant son `manifest.json`, ses icônes Canva (`192×192` et `512×512`) et une page conteneur plein écran.
+* **Backend & Interface (`src/`) :** Déployé via **Google Apps Script** (`clasp`), le code est découpé en modules clairs (`Index.html`, `html-marche.html`, `html-ventes.html`, `html-inventaire.html`, `html-modals.html`, `js-state.html`, `js-draw.html`, `js-actions.html`, `Stylesheet.html` et fichiers `.js` serveur).
+* **Base de données Multi-Locataire :** Un classeur privé **`Registre des tenants`** associe chaque clé secrète (`PIN`) à l'ID du Google Sheet du commerçant correspondant.
+
+---
+
+## 🚀 Déploiement (Développeur)
+
+```bash
+# 1. Pousser les fichiers src/ vers Google Apps Script et créer une nouvelle version déployée
+./deploy.sh
+
+# 2. Publier les mises à jour de vitrines/icônes GitHub Pages
+git add .
+git commit -m "Mise à jour de l'application"
+git push
 ```
 
----
-
-## 🚀 Déploiement rapide
-
-1. **Mettre à jour le moteur Google Apps Script :**
-   ```bash
-   ./deploy.sh
-   ```
-   *(Ou via la tâche VS Code `🚀 Déployer App` / `Cmd + Shift + B`)*.
-2. **Mettre à jour la vitrine GitHub Pages :**
-   ```bash
-   git add .
-   git commit -m "Mise à jour de l'application"
-   git push
-   ```
-
----
-
-## 📖 Administration
-
-Pour ajouter un nouveau commerçant, générer son lien de modèle `/copy` ou suspendre un accès, consultez le guide **[README-ADMIN.md](README-ADMIN.md)**.
+Pour ajouter un nouveau vendeur ou gérer les accès, consultez le guide **[README-ADMIN.md](README-ADMIN.md)**.

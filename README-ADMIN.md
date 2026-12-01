@@ -1,52 +1,53 @@
-# 📋 Guide Administrateur — Gestion des Commerçants (Tenants)
+# 📋 Guide Administrateur — Gestion des Vendeurs (Tenants)
 
-Ce guide détaille la procédure complète pour ajouter, configurer ou suspendre un commerçant dans l'application, ainsi que la structure des fichiers Google Sheets.
+Ce guide décrit la procédure complète pour intégrer un nouveau vendeur dans l'application **Gestion de Marché Public** à l'aide du classeur central **`Registre des tenants`**.
 
 ---
 
-## 🗂️ Architecture des données
+## 1. Structure du Google Sheet d'un vendeur
 
-1. **Google Sheet Central (`Registre des tenants`) :**
-   * Situé dans votre Google Drive privé.
-   * Son ID (44 caractères) est enregistré dans **Google Apps Script > Paramètres du projet (⚙️) > Propriétés du script** sous la clé **`MASTER_SHEET_ID`**.
-   * Contient l'onglet **`Tenants`** avec les colonnes :
-     * **Colonne A (`PIN`) :** Clé secrète aléatoire (24+ caractères).
-     * **Colonne B (`Sheet_ID`) :** ID à 44 caractères du Google Sheet du commerçant.
-     * **Colonne C (`Vendeur / Note`) :** Nom du commerçant (mémo privé).
-     * **Colonne D (`Actif`) :** `OUI` (accès autorisé) ou `NON` (accès suspendu).
+Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre modèle via un lien `.../copy` et partagé avec votre adresse Gmail en mode **Éditeur**). Le classeur doit contenir les **5 onglets suivants** :
 
-2. **Google Sheet de chaque commerçant :**
-   * Créé par le commerçant dans son propre Google Drive via votre lien modèle **`.../copy`** et partagé avec votre adresse Gmail en mode **Éditeur**.
-   * Contient les 5 onglets : `Inventaire`, `Ventes`, `Événements`, `Catégories` et `Configuration`.
+1. **`Inventaire`** : `ID` | `Nom` | `Quantité` | `Prix` | `Catégorie`
+2. **`Ventes`** : `Date` | `Événement` | `Article` | `Prix` | `Paiement`
+3. **`Événements`** : `Nom` | `Date`
+4. **`Catégories`** : `Catégorie`
+5. **`Configuration`** :
 
-### Structure de l'onglet `Configuration` (chez chaque commerçant)
-
-| Cellule | Colonne A (`Paramètre`) | Colonne B (`Valeur`) | Rôle dans l'application |
+| Cellule | Colonne A (`Paramètre`) | Colonne B (`Valeur`) | Rôle |
 | :--- | :--- | :--- | :--- |
 | **Ligne 1** | `Paramètre` | `Valeur` | En-tête |
 | **Ligne 2** | `Titre` | `🧵 Création Couture de Carole` | **Lue par l'app (`B2`)** : titre affiché dans l'en-tête, l'onglet et le PDF |
-| **Ligne 3** | `Taxes incluses` | `NON` *(ou `OUI`)* | **Lue par l'app (`B3`)** : active la ventilation TPS/TVQ dans l'export CSV *(modifiable aussi depuis l'app)* |
-| **Ligne 4** | `Clé d'accès (PIN)` | `carole_9f8a7b6c5d4e3f2a1b0c` | *Ignorée par le code* (mémo privé) |
-| **Ligne 5** | `Lien complet` | `https://...github.io/.../carole/?pin=...` | *Ignorée par le code* (mémo privé) |
+| **Ligne 3** | `Taxes incluses` | `NON` *(ou `OUI`)* | **Lue/Modifiée par l'app (`B3`)** : active la ventilation TPS/TVQ dans l'export CSV |
+| **Ligne 4** | `Clé d'accès (PIN)` | `carole_9f8a7b6c5d4e3f2a1b0c` | *Mémo privé* (ignorée par le code) |
+| **Ligne 5** | `Lien complet` | `https://...github.io/.../carole/?pin=...` | *Mémo privé* (ignorée par le code) |
 
 ---
 
-## ➕ Procédure : Ajouter un nouveau commerçant (en 4 étapes)
+## 2. Procédure d'ajout d'un nouveau vendeur (5 minutes)
 
-### Étape 1 : Réception du Google Sheet du vendeur
-1. Envoyez le message d'accueil (modèle ci-dessous) avec votre lien Google Sheet modèle terminé par **`/copy`**.
-2. Vérifiez que le vendeur a bien partagé sa copie avec votre adresse Gmail en mode **Éditeur**.
-3. Ouvrez son lien Google Sheets et copiez son **ID unique** (les 44 caractères entre `/d/` et `/edit` dans l'URL).
+### Étape 1 : Récupérer le Google Sheet du vendeur
+1. Envoyez le message d'accueil (section 4 ci-dessous) avec le lien modèle se terminant par **`/copy`**.
+2. Vérifiez que le vendeur a bien partagé sa copie avec votre compte Gmail en mode **Éditeur**.
+3. Copiez l'**ID unique** à 44 caractères situé dans l'URL de sa feuille (entre `/d/` et `/edit`).
 
----
+### Étape 2 : Activer le vendeur dans `Registre des tenants`
+1. Ouvrez votre classeur privé **`Registre des tenants`** dans votre Google Drive (onglet **`Tenants`**).
+2. Inventez une clé secrète unique et difficile à deviner (20+ caractères aléatoires), par exemple :
+   `sophie_8a4b2c9d1e7f3a6b5c0d`
+3. Ajoutez une nouvelle ligne dans le tableau :
 
-### Étape 2 : Créer le dossier d'icônes PWA sur GitHub (`docs/`)
-*(À faire si le vendeur souhaite sa propre icône d'écran d'accueil sur cellulaire).*
+| A (`PIN`) | B (`Sheet_ID`) | C (`Vendeur / Note`) | D (`Actif`) |
+| :--- | :--- | :--- | :--- |
+| `sophie_8a4b2c9d1e7f3a6b5c0d` | `ID_SHEET_SOPHIE` | Sophie Bougies | `OUI` |
 
-1. Dans **Canva**, créez un visuel carré de **`512 × 512 px`** (avec un arrière-plan plein, sans transparence) et exportez deux fichiers PNG :
+*(Pour suspendre temporairement l'accès d'un vendeur à tout moment, passez simplement sa colonne `D` à **`NON`**).*
+
+### Étape 3 : Créer le sous-dossier d'icônes sur GitHub (`docs/`)
+1. Dans **Canva**, créez un visuel carré de **`512 × 512 px`** (fond plein, sans transparence) et exportez deux fichiers PNG :
    * **`icon-512.png`** (`512 × 512 px`)
    * **`icon-192.png`** (`192 × 192 px`)
-2. Dans VS Code, dupliquez le dossier `docs/carole/` et renommez-le avec l'identifiant court du vendeur (ex : `docs/sophie/`).
+2. Dans VS Code, dupliquez un dossier existant (ex: `docs/carole/`) et renommez-le avec l'identifiant court du vendeur (ex: `docs/sophie/`).
 3. Remplacez `icon-192.png` et `icon-512.png` dans `docs/sophie/` par les deux images Canva.
 4. Mettez à jour le nom de l'atelier dans :
    * `docs/sophie/manifest.json` (`"name"` et `"short_name"`)
@@ -58,39 +59,24 @@ Ce guide détaille la procédure complète pour ajouter, configurer ou suspendre
    git push
    ```
 
----
-
-### Étape 3 : Enregistrer le vendeur dans `Registre des tenants`
-1. Inventez une clé secrète longue et aléatoire (24+ caractères), par exemple :
-   `sophie_8a4b2c9d1e7f3a6b5c0d`
-2. Ouvrez votre Google Sheet **`Registre des tenants`** et ajoutez une nouvelle ligne dans l'onglet **`Tenants`** :
-   * **Colonne A (`PIN`) :** `sophie_8a4b2c9d1e7f3a6b5c0d`
-   * **Colonne B (`Sheet_ID`) :** *(l'ID à 44 caractères copié à l'étape 1)*
-   * **Colonne C (`Vendeur`) :** `Sophie Bougies`
-   * **Colonne D (`Actif`) :** `OUI`
-3. *(Optionnel)* Notez la clé secrète et le lien complet en `B4` et `B5` de l'onglet `Configuration` du vendeur pour vos archives.
+### Étape 4 : Tester et remettre le Code QR au vendeur
+1. Ouvrez l'URL complète du vendeur dans votre navigateur :
+   `https://VOTRE_NOM.github.io/VOTRE_DEPOT/sophie/?pin=sophie_8a4b2c9d1e7f3a6b5c0d`
+2. Vérifiez que son titre, ses catégories et son inventaire s'affichent correctement.
+3. Cliquez sur l'**icône d'aide** en haut à droite de l'application : la fenêtre génère automatiquement son **code QR personnalisé** et son lien direct prêt à installer sur cellulaire.
 
 ---
 
-### Étape 4 : Tester et envoyer le Code QR au vendeur
-1. Ouvrez l'adresse complète du nouveau vendeur dans votre navigateur :
-   `https://VOTRE_NOM.github.io/gestion-marches/sophie/?pin=sophie_8a4b2c9d1e7f3a6b5c0d`
-2. Vérifiez que le bon titre (`B2`) et ses articles s'affichent.
-3. Cliquez sur l'icône d'aide (**`?`**) en haut à droite de l'application :
-   * La page génère automatiquement son **code QR personnalisé** et son **lien direct copiable**.
-   * Envoyez-lui le lien direct ou imprimez/enregistrez la fiche PDF avec son code QR.
+## 3. Rappel : Configuration serveur (`MASTER_SHEET_ID`)
+
+Dans **Google Apps Script > Paramètres du projet (⚙️) > Propriétés du script**, une seule propriété est requise :
+* **`MASTER_SHEET_ID`** : L'ID à 44 caractères de votre classeur **`Registre des tenants`**.
+
+*(Aucun redéploiement `./deploy.sh` n'est nécessaire lorsque vous ajoutez, modifiez ou suspendez un vendeur dans **`Registre des tenants`**).*
 
 ---
 
-## ⏸️ Suspendre ou réactiver un accès
-
-* Ouvrez votre Google Sheet **`Registre des tenants`**.
-* Changez simplement la colonne **D (`Actif`)** du vendeur concerné de `OUI` à **`NON`**.
-* L'accès est bloqué immédiatement (`Accès suspendu pour ce compte`) sans avoir à modifier le code ni redéployer l'application.
-
----
-
-## ✉️ Modèle de message d'accueil pour un nouveau vendeur
+## 4. Modèle de message à envoyer à un nouveau vendeur
 
 > Bonjour [Prénom],
 >
@@ -98,12 +84,12 @@ Ce guide détaille la procédure complète pour ajouter, configurer ou suspendre
 >
 > **1. Créer ton fichier dans ton Google Drive :**
 > Clique sur ce lien puis appuie sur le bouton bleu **« Créer une copie »** :
-> 👉 [COLLE_ICI_TON_LIEN_AVEC_/copy]
+> 👉 [COLLE_ICI_TON_LIEN_MODÈLE_AVEC_/copy]
 >
 > **2. Personnaliser ton atelier :**
 > Dans le fichier qui vient de s’ouvrir, clique sur l’onglet **Configuration** tout en bas :
 > * En **B2**, remplace *« Mon Atelier »* par le nom de ton entreprise (tu peux mettre un emoji devant, ex : *🕯️ Les Bougies de Sophie*).
-> * En **B3**, indique **OUI** si tes prix incluent les taxes (TPS/TVQ) ou laisse **NON** si tu n’es pas inscrit aux taxes (tu pourras aussi changer ce réglage directement dans l’application).
+> * En **B3**, indique **OUI** si tes prix incluent les taxes (TPS/TVQ) ou **NON** sinon (tu pourras aussi changer ce réglage directement dans l’application).
 >
 > **3. Connecter ton fichier à l’application :**
 > * Clique sur le bouton bleu **Partager** en haut à droite de ton fichier.
