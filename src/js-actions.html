@@ -339,6 +339,22 @@ function undoV(dateStr, evt, art) {
   });
 }
 
+function toggleSearchMarche(forceState) {
+  const box = $('searchMarcheBox');
+  const inp = $('searchMarche');
+  if (!box || !inp) return;
+
+  const shouldShow = (typeof forceState === 'boolean') ? forceState : box.classList.contains('d-none');
+  if (shouldShow) {
+    box.classList.remove('d-none');
+    inp.focus();
+  } else {
+    inp.value = '';
+    box.classList.add('d-none');
+    draw(D);
+  }
+}
+
 // ----------------------------------------------------------------------------------------------------
 // INVENTAIRE & CATÉGORIES (Ajout, Modification, Ajustement +/-, Suppression & Filtres)
 // ----------------------------------------------------------------------------------------------------
