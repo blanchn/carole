@@ -32,6 +32,9 @@ function demanderPin(msg) {
   showBlockedScreen(msg || "Clé d'accès manquante ou invalide. Veuillez scanner votre code QR officiel.");
 }
 
+function getCacheKey() { return 'marche_cache_' + APP_PIN; }
+function getQueueKey() { return 'marche_queue_' + APP_PIN; }
+
 function chargerDonnees(pinSaisi) {
   APP_PIN = String(pinSaisi || '').trim();
   if (!APP_PIN) {
@@ -43,14 +46,25 @@ function chargerDonnees(pinSaisi) {
   google.script.run
     .withSuccessHandler(data => {
       localStorage.setItem('marche_app_pin', APP_PIN);
+      localStorage.setItem(getCacheKey(), JSON.stringify(data));
       if ($('errScreen')) $('errScreen').classList.add('d-none');
       if ($('appContainer')) $('appContainer').classList.remove('d-none');
       draw(data);
       showLoad(false);
+      flushQueue();
     })
     .withFailureHandler(err => {
       const m = (err && err.message) ? err.message : String(err);
-      showBlockedScreen(m);
+      const cached = localStorage.getItem(getCacheKey());
+      if (cached && !m.includes('Accès refusé') && !m.includes('suspendu') && !m.includes('invalide')) {
+        if ($('errScreen')) $('errScreen').classList.add('d-none');
+        if ($('appContainer')) $('appContainer').classList.remove('d-none');
+        draw(JSON.parse(cached));
+        showLoad(false);
+        updateSyncBanner();
+      } else {
+        showBlockedScreen(m);
+      }
     })
     .getData(APP_PIN);
 }

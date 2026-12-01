@@ -1,0 +1,47 @@
+<!-- SECTION INVENTAIRE -->
+<div id="i" class="sec d-none">
+    <div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <div class="row g-2">
+        <div class="col-12 col-sm-4"><input id="aNom" class="form-control" placeholder="Nom de l'article"></div>
+        <div class="col-12 col-sm-3"><select id="aCat" class="form-select"></select></div>
+        <div class="col-6 col-sm-2"><input id="aQte" type="number" class="form-control" placeholder="Qté"></div>
+        <div class="col-6 col-sm-1"><input id="aPrx" type="number" class="form-control" placeholder="$"></div>
+        <div class="col-12 col-sm-2"><button class="btn btn-brand w-100" onclick="addA()">Ajouter</button></div>
+        </div>
+    </div>
+    </div>
+
+    <div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h5 class="brand-color mb-0">Stock actuel</h5>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="badge rounded-pill" style="background-color: #8b3a62; font-size: 0.85rem;">
+            <span id="invTotalTypes">0</span> modèles (<span id="invTotalUnits">0</span> en stock)
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️ Catégories</button>
+            <button class="btn btn-sm btn-outline-dark" onclick="printSheet()">🖨️ Fiche PDF</button>
+        </div>
+        </div>
+
+        <div class="input-group mb-2">
+        <span class="input-group-text bg-white">🔍</span>
+        <input id="searchInv" class="form-control border-start-0" placeholder="Filtrer l'inventaire..." oninput="draw(D)">
+        <button class="btn btn-outline-secondary" onclick="$('searchInv').value=''; draw(D)">✕</button>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="filterLowStock" onchange="draw(D)">
+        <label class="form-check-label small text-muted" for="filterLowStock">Afficher uniquement le stock faible / épuisé (≤ 2)</label>
+        </div>
+
+        <!-- BOUTONS DE FILTRE PAR CATÉGORIE (INVENTAIRE) -->
+        <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+        <!-- LISTE D'INVENTAIRE ADAPTÉE MOBILE -->
+        <div id="tInv" class="list-group list-group-flush"></div>
+
+    </div>
+    </div>
+</div>

@@ -2,18 +2,42 @@
 
 const getPayMode = () => ($('payInterac') && $('payInterac').checked) ? 'Interac' : 'Comptant';
 
-function vend(id) {
-  const evt = $('sEvt').value;
-  if (!evt) return;
-  const item = D.inventaire.find(x => x.id == id);
-  if (!item || item.qte <= 0) return;
+function executerVente(id, paiement) {
+  const art = (D.inventaire || []).find(x => String(x.id) === String(id));
+  if (!art || art.qte <= 0) return;
 
-  const dateStr = nowStr();
-  const pay = getPayMode();
-  item.qte -= 1;
-  D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix, paiement: pay });
+  const evt = $('sEvt').value;
+  const dStr = nowStr();
+
+  art.qte--;
+  D.ventes.push({ date: dStr, evenement: evt, article: art.nom, prix: art.prix, paiement });
   draw(D);
-  bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix, pay);
+
+  const payload = { dateStr: dStr, evt, id: art.id, nom: art.nom, prix: art.prix, paiement };
+
+  if (!navigator.onLine) {
+    enqueueVente(payload);
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(() => {
+      localStorage.setItem(getCacheKey(), JSON.stringify(D));
+    })
+    .withFailureHandler(() => {
+      enqueueVente(payload);
+    })
+    .enregistrerVente(APP_PIN, dStr, evt, art.id, art.nom, art.prix, paiement);
+}
+
+function vend(id) {
+  const payEl = document.querySelector('input[name="payMode"]:checked');
+  const paiement = payEl ? payEl.value : 'Comptant';
+  executerVente(id, paiement);
+}
+
+function vendDirect(id, mode) {
+  executerVente(id, mode || 'Comptant');
 }
 
 function adjQte(id, delta) {
@@ -27,26 +51,11 @@ function adjQte(id, delta) {
   bgSave('modifierArticle', id, item.nom, newQte, item.prix, item.cat);
 }
 
-function vendDirect(id, payMode) {
-  const item = D.inventaire.find(x => x.id == id);
-  if (!item || item.qte <= 0) return;
-
-  const pay = payMode || 'Comptant';
-  askConfirm(
-    `Vente ponctuelle (${pay})`,
-    `Enregistrer la vente de 1 "${item.nom}" (${item.prix} $) payé par ${pay} ?`,
-    () => {
-      const dateStr = nowStr();
-      const evt = 'Vente ponctuelle';
-      item.qte -= 1;
-      D.ventes.push({ date: dateStr, evenement: evt, article: item.nom, prix: item.prix, paiement: pay });
-      draw(D);
-      bgSave('enregistrerVente', dateStr, evt, id, item.nom, item.prix, pay);
-    }
-  );
-}
-
 function undoV(dateStr, evt, art) {
+  if (getQueue().length > 0) {
+    alert('Veuillez attendre la synchronisation des ventes en attente avant d’annuler une vente.');
+    return;
+  }
   askConfirm('Annuler la vente', `Annuler la vente de "${art}" et remettre 1 unité en stock ?`, () => {
     const idx = D.ventes.findIndex(x => x.date === dateStr && x.evenement === evt && x.article === art);
     if (idx !== -1) D.ventes.splice(idx, 1);
@@ -432,5 +441,64 @@ function exportCSV() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+let isFlushing = false;
+
+function getQueue() {
+  try { return JSON.parse(localStorage.getItem(getQueueKey()) || '[]'); }
+  catch (e) { return []; }
+}
+
+function saveQueue(q) {
+  localStorage.setItem(getQueueKey(), JSON.stringify(q));
+  updateSyncBanner();
+}
+
+function updateSyncBanner() {
+  const q = getQueue();
+  const banner = $('syncBanner');
+  if (!banner) return;
+  if (q.length > 0) {
+    $('syncMsg').innerText = `⏳ ${q.length} vente${q.length > 1 ? 's' : ''} en attente de réseau`;
+    banner.classList.remove('d-none');
+  } else {
+    banner.classList.add('d-none');
+  }
+}
+
+function enqueueVente(item) {
+  const q = getQueue();
+  q.push(item);
+  saveQueue(q);
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+}
+
+function flushQueue() {
+  if (isFlushing || !navigator.onLine) return;
+  const q = getQueue();
+  if (!q.length) { updateSyncBanner(); return; }
+
+  isFlushing = true;
+  const next = q.at(0);
+
+  google.script.run
+    .withSuccessHandler(() => {
+      const updated = getQueue().slice(1);
+      saveQueue(updated);
+      isFlushing = false;
+      if (updated.length > 0) {
+        flushQueue();
+      } else {
+        chargerDonnees(APP_PIN);
+      }
+    })
+    .withFailureHandler(() => {
+      isFlushing = false;
+      updateSyncBanner();
+    })
+    .enregistrerVente(APP_PIN, next.dateStr, next.evt, next.id, next.nom, next.prix, next.paiement);
+}
+
+window.addEventListener('online', () => flushQueue());
 
 </script>
