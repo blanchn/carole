@@ -1,13 +1,27 @@
 function getContext(pin) {
-  const raw = PropertiesService.getScriptProperties().getProperty('TENANTS');
-  const tenants = raw ? JSON.parse(raw) : {};
-  const sheetId = tenants[String(pin || '').trim()];
+  const cleanPin = String(pin || '').trim();
+  if (!cleanPin) throw new Error('Accès refusé : clé secrète manquante.');
 
-  if (!sheetId) {
-    throw new Error('Accès refusé : clé secrète invalide.');
+  const masterId = PropertiesService.getScriptProperties().getProperty('MASTER_SHEET_ID');
+  if (!masterId) throw new Error('Configuration serveur manquante (MASTER_SHEET_ID).');
+
+  const masterSS = SpreadsheetApp.openById(masterId);
+  const sheet = masterSS.getSheetByName('Tenants') || masterSS.getSheets().at(0);
+  const rows = sheet.getRange('A2:D200').getValues();
+
+  for (let i = 0; i < rows.length; i++) {
+    const rowPin = String(rows.at(i).at(0) || '').trim();
+    if (!rowPin) break;
+    if (rowPin === cleanPin) {
+      const sheetId = String(rows.at(i).at(1) || '').trim();
+      const actif = String(rows.at(i).at(3) || 'OUI').trim().toUpperCase();
+      if (actif === 'NON') throw new Error('Accès suspendu pour ce compte.');
+      if (!sheetId) throw new Error('Feuille de données non configurée.');
+      return SpreadsheetApp.openById(sheetId);
+    }
   }
 
-  return SpreadsheetApp.openById(sheetId);
+  throw new Error('Accès refusé : clé secrète invalide.');
 }
 
 function doGet(e) {
