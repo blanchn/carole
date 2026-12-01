@@ -273,4 +273,97 @@ function printSheet() {
   win.document.close();
 }
 
+function openDoc() {
+  const titre = D.titre || 'Gestion de Marché';
+  const base = (typeof PARENT_URL !== 'undefined' && PARENT_URL) ? PARENT_URL : window.location.href.split('?').at(0);
+  const fullUrl = APP_PIN ? `${base}?pin=${encodeURIComponent(APP_PIN)}` : base;
+
+  // Génère le code QR localement via la librairie chargée dans Index.html
+  const tmpDiv = document.createElement('div');
+  new QRCode(tmpDiv, { text: fullUrl, width: 160, height: 160 });
+  const canvas = tmpDiv.querySelector('canvas');
+  const qrDataUrl = canvas ? canvas.toDataURL('image/png') : '';
+
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Aide & Installation - ${titre}</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #222; max-width: 720px; margin: 20px auto; padding: 0 15px; line-height: 1.5; background: #f9f9fb; }
+        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+        h1 { color: #8b3a62; font-size: 20px; margin: 0; }
+        h2 { color: #8b3a62; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 6px; margin-top: 0; }
+        .btn { background: #8b3a62; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+        .btn-outline { background: #fff; color: #333; border: 1px solid #ccc; }
+        .qr-box { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; background: #f8f5f7; border: 1px solid #e2d1da; border-radius: 10px; padding: 15px; }
+        .qr-box img { width: 160px; height: 160px; border: 4px solid #fff; border-radius: 8px; background: #fff; }
+        .url-box { display: flex; gap: 6px; margin-top: 8px; }
+        .url-box input { flex: 1; font-size: 12px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
+        ul, ol { padding-left: 20px; margin: 8px 0; }
+        li { margin-bottom: 6px; font-size: 14px; }
+        @media print {
+          body { background: #fff; margin: 0; padding: 0; }
+          .card { box-shadow: none; border: 1px solid #eee; padding: 12px; }
+          .no-print { display: none !important; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="top-bar">
+        <h1>${titre} — Guide d'utilisation</h1>
+        <button class="btn btn-outline no-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+      </div>
+
+      <div class="card">
+        <h2>📲 Installation sur téléphone ou tablette</h2>
+        <div class="qr-box">
+          <img src="${qrDataUrl}" alt="Code QR d'accès">
+          <div style="flex: 1; min-width: 220px;">
+            <ol style="margin-top: 0;">
+              <li>Scannez ce code QR avec l'appareil photo du téléphone.</li>
+              <li><b>iPhone / iPad (Safari) :</b> Appuyez sur <b>Partager</b> (carré avec flèche) &gt; <b>Sur l'écran d'accueil</b>.</li>
+              <li><b>Android (Chrome) :</b> Appuyez sur les <b>3 points</b> en haut à droite &gt; <b>Installer l'application</b>.</li>
+            </ol>
+            <div class="url-box no-print">
+              <input id="shareUrl" readonly value="${fullUrl}">
+              <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('shareUrl').value); this.innerText='Copié !';">Copier</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. 🎄 Onglet Marché (Vendre sur place)</h2>
+        <ul>
+          <li><b>Événement :</b> Le marché du jour se sélectionne automatiquement (cliquez sur <b>+ Nouveau</b> pour en créer un).</li>
+          <li><b>Paiement & Vente :</b> Choisissez <b>💵 Comptant</b> ou <b>📱 Interac</b>, filtrez par catégorie si besoin, puis cliquez sur l'article vendu.</li>
+          <li><b>Erreur de clic ?</b> Cliquez sur la poubelle 🗑️ dans <i>Dernières ventes</i> en bas de l'écran pour annuler et remettre en stock.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>2. 📦 Onglet Inventaire (À l'atelier et sans Wi-Fi)</h2>
+        <ul>
+          <li><b>Gérer le stock :</b> Utilisez <b>−</b> / <b>+</b> pour ajuster les quantités, ✏️ pour modifier un article, ou <b>🏷️ Catégories</b> pour gérer vos rayons.</li>
+          <li><b>Vente hors marché :</b> Cliquez sur <b>💵</b> (Comptant) ou <b>📱</b> (Interac) sur la ligne d'un article pour enregistrer une vente ponctuelle.</li>
+          <li><b>Marché sans Wi-Fi (🖨️ Fiche PDF) :</b> Imprimez votre feuille de pointage avec des cases à cocher ☐ correspondant exactement à votre stock.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>3. 📊 Onglet Ventes (Bilan et statistiques)</h2>
+        <ul>
+          <li>Filtrez par <b>année</b> et par <b>événement</b> pour voir le total des ventes, la répartition <b>Comptant vs Interac</b>, votre <b>Top 5</b> et le rendement de chaque marché.</li>
+        </ul>
+      </div>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+
 </script>
