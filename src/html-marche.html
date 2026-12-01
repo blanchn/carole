@@ -44,22 +44,17 @@
 
             <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
 
-            <!-- MODE DE PAIEMENT & INTERRUPTEUR MODE LOT -->
-            <div
-                class="d-flex align-items-center justify-content-between flex-wrap gap-2 bg-light rounded p-2 mb-3 border">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="small fw-bold text-muted">Paiement :</span>
-                    <div class="btn-group btn-group-sm" role="group">
-                        <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
-                        <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
-                        <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
-                        <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
-                    </div>
+            <!-- MODE DE PAIEMENT & INTERRUPTEUR MODE LOT (1 SEULE LIGNE MOBILE) -->
+            <div class="d-flex align-items-center justify-content-between flex-nowrap gap-1 bg-light rounded p-1 px-2 mb-3 border">
+                <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
+                <label class="btn btn-outline-success py-1 px-2 text-nowrap" for="payCash">💵 Comptant</label>
+                <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
+                <label class="btn btn-outline-primary py-1 px-2 text-nowrap" for="payInterac">📱 Interac</label>
                 </div>
-                <div class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" id="chkLotMode"
-                        onchange="toggleLotMode(this.checked)">
-                    <label class="form-check-label small fw-bold brand-color" for="chkLotMode">🛒 Mode Lot</label>
+                <div class="form-check form-switch mb-0 flex-shrink-0">
+                <input class="form-check-input" type="checkbox" id="chkLotMode" onchange="toggleLotMode(this.checked)">
+                <label class="form-check-label small fw-bold brand-color text-nowrap" for="chkLotMode">🛒 Lot</label>
                 </div>
             </div>
 
