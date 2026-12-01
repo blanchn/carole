@@ -1,102 +1,118 @@
 <!-- SECTION MARCHÉ -->
 <div id="m" class="sec">
-    <div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-        <label class="form-label fw-bold mb-0">Événement en cours :</label>
-        <button class="btn btn-sm btn-brand" data-bs-toggle="modal" data-bs-target="#modalNewEvt">+ Nouveau</button>
+
+    <!-- SÉLECTEUR D'ÉVÉNEMENT COMPACT SUR 1 LIGNE -->
+    <div class="card shadow-sm mb-2">
+        <div class="card-body p-2">
+            <div class="d-flex align-items-center gap-1">
+                <select id="sEvt" class="form-select form-select-sm fw-bold" onchange="syncD(); drawM();"></select>
+                <button type="button" class="btn btn-sm btn-outline-secondary px-2 flex-shrink-0"
+                    data-bs-toggle="collapse" data-bs-target="#evtDateBox" title="Modifier la date">📅</button>
+                <button type="button" class="btn btn-sm btn-brand px-2 text-nowrap flex-shrink-0" data-bs-toggle="modal"
+                    data-bs-target="#modalNewEvt">+ Nouveau</button>
+            </div>
+
+            <!-- TIROIR OPTIONNEL POUR MODIFIER LA DATE -->
+            <div id="evtDateBox" class="collapse mt-2 pt-2 border-top">
+                <div class="d-flex align-items-center gap-2">
+                    <small class="text-muted text-nowrap">Date :</small>
+                    <input type="date" id="eDate" class="form-control form-control-sm">
+                    <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap"
+                        onclick="upD()">Enregistrer</button>
+                </div>
+            </div>
         </div>
-        <div class="row g-2">
-        <div class="col-12 col-sm-6">
-            <select id="sEvt" class="form-select" onchange="syncD(); drawM();"></select>
-        </div>
-        <div class="col-7 col-sm-3">
-            <input type="date" id="eDate" class="form-control">
-        </div>
-        <div class="col-5 col-sm-3">
-            <button class="btn btn-outline-secondary w-100 text-nowrap" onclick="upD()">Modifier date</button>
-        </div>
-        </div>
-    </div>
     </div>
 
     <div class="card shadow-sm">
-    <div class="card-body">
-        <div class="input-group mb-2">
-        <span class="input-group-text bg-white">🔍</span>
-        <input id="searchMarche" class="form-control border-start-0" placeholder="Chercher un article..." oninput="draw(D)">
-        <button class="btn btn-outline-secondary" onclick="$('searchMarche').value=''; draw(D)">✕</button>
-        </div>
-
-        <div class="form-check form-switch mb-3">
-        <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="draw(D)" checked>
-        <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés (Reste : 0)</label>
-        </div>
-
-        <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
-
-        <!-- MODE DE PAIEMENT & INTERRUPTEUR MODE LOT -->
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 bg-light rounded p-2 mb-3 border">
-            <div class="d-flex align-items-center gap-2">
-            <span class="small fw-bold text-muted">Paiement :</span>
-            <div class="btn-group btn-group-sm" role="group">
-                <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
-                <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
-                <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
-                <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
+        <div class="card-body">
+            <div class="input-group mb-2">
+                <span class="input-group-text bg-white">🔍</span>
+                <input id="searchMarche" class="form-control border-start-0" placeholder="Chercher un article..."
+                    oninput="draw(D)">
+                <button class="btn btn-outline-secondary" onclick="$('searchMarche').value=''; draw(D)">✕</button>
             </div>
-            </div>
-            <div class="form-check form-switch mb-0">
-            <input class="form-check-input" type="checkbox" id="chkLotMode" onchange="toggleLotMode(this.checked)">
-            <label class="form-check-label small fw-bold brand-color" for="chkLotMode">🛒 Mode Lot</label>
-            </div>
-        </div>
 
-        <!-- PANIER DU LOT (VISIBLE UNIQUEMENT QUAND MODE LOT EST ACTIVÉ) -->
-        <div id="lotBar" class="card border-2 mb-3 d-none" style="border-color: #8b3a62; background-color: #fdf8fa;">
-            <div class="card-body p-2 p-sm-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fw-bold brand-color small">🛒 Composition du lot (cliquez sur les articles ci-dessous)</span>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none small" onclick="clearLot()">Vider</button>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="draw(D)" checked>
+                <label class="form-check-label small text-muted" for="hideOutOfStock">Masquer les articles épuisés
+                    (Reste : 0)</label>
             </div>
-            <ul id="lotItemsList" class="list-group list-group-flush mb-2 small"></ul>
-            <div id="lotCheckoutRow" class="d-none pt-2 border-top">
-                <div class="d-flex justify-content-between align-items-center small mb-2">
-                <span class="text-muted">Prix régulier : <b id="lotRegTotal" class="text-dark">0 $</b></span>
-                <span id="lotDiscountBadge" class="badge bg-success d-none">Rabais : 0 $</span>
+
+            <div id="catPills" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+            <!-- MODE DE PAIEMENT & INTERRUPTEUR MODE LOT -->
+            <div
+                class="d-flex align-items-center justify-content-between flex-wrap gap-2 bg-light rounded p-2 mb-3 border">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small fw-bold text-muted">Paiement :</span>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="payMode" id="payCash" value="Comptant" checked>
+                        <label class="btn btn-outline-success" for="payCash">💵 Comptant</label>
+                        <input type="radio" class="btn-check" name="payMode" id="payInterac" value="Interac">
+                        <label class="btn btn-outline-primary" for="payInterac">📱 Interac</label>
+                    </div>
                 </div>
-                <div class="input-group input-group-sm">
-                <span class="input-group-text fw-bold">Prix du lot</span>
-                <input id="lotCustomPrice" type="number" step="0.01" class="form-control fw-bold text-end" oninput="updateLotDiscount()">
-                <span class="input-group-text fw-bold">$</span>
-                <button type="button" class="btn btn-brand fw-bold px-3" onclick="validerLot()">Encaisser</button>
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="chkLotMode"
+                        onchange="toggleLotMode(this.checked)">
+                    <label class="form-check-label small fw-bold brand-color" for="chkLotMode">🛒 Mode Lot</label>
                 </div>
             </div>
+
+            <!-- PANIER DU LOT (VISIBLE UNIQUEMENT QUAND MODE LOT EST ACTIVÉ) -->
+            <div id="lotBar" class="card border-2 mb-3 d-none"
+                style="border-color: #8b3a62; background-color: #fdf8fa;">
+                <div class="card-body p-2 p-sm-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold brand-color small">🛒 Composition du lot (cliquez sur les articles
+                            ci-dessous)</span>
+                        <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none small"
+                            onclick="clearLot()">Vider</button>
+                    </div>
+                    <ul id="lotItemsList" class="list-group list-group-flush mb-2 small"></ul>
+                    <div id="lotCheckoutRow" class="d-none pt-2 border-top">
+                        <div class="d-flex justify-content-between align-items-center small mb-2">
+                            <span class="text-muted">Prix régulier : <b id="lotRegTotal" class="text-dark">0
+                                    $</b></span>
+                            <span id="lotDiscountBadge" class="badge bg-success d-none">Rabais : 0 $</span>
+                        </div>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text fw-bold">Prix du lot</span>
+                            <input id="lotCustomPrice" type="number" step="0.01" class="form-control fw-bold text-end"
+                                oninput="updateLotDiscount()">
+                            <span class="input-group-text fw-bold">$</span>
+                            <button type="button" class="btn btn-brand fw-bold px-3"
+                                onclick="validerLot()">Encaisser</button>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            <div id="grid" class="grid">Chargement...</div>
+
+
+
+            <hr class="my-4">
+
+            <!-- BILAN DE CAISSE DE L'ÉVÉNEMENT EN COURS -->
+            <div class="row g-2 text-center mb-3">
+                <div class="col-4">
+                    <div class="kpi-box">Total<b id="mTot" class="brand-color">0 $</b></div>
+                </div>
+                <div class="col-4">
+                    <div class="kpi-box" style="background:#f1f8f4;">💵 Caisse<b id="mCash" class="text-success">0 $</b>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="kpi-box" style="background:#f0f6fc;">📱 Interac<b id="mInterac" class="text-primary">0
+                            $</b></div>
+                </div>
+            </div>
+
+            <h5 class="brand-color mb-3">Dernières ventes (cet événement)</h5>
+
+            <div id="tMarcheVentes" class="list-group list-group-flush"></div>
         </div>
-
-        <div id="grid" class="grid">Chargement...</div>
-
-
-        
-        <hr class="my-4">
-
-        <!-- BILAN DE CAISSE DE L'ÉVÉNEMENT EN COURS -->
-        <div class="row g-2 text-center mb-3">
-            <div class="col-4">
-            <div class="kpi-box">Total marché<b id="mTot" class="brand-color">0 $</b></div>
-            </div>
-            <div class="col-4">
-            <div class="kpi-box" style="background:#f1f8f4;">💵 Caisse<b id="mCash" class="text-success">0 $</b></div>
-            </div>
-            <div class="col-4">
-            <div class="kpi-box" style="background:#f0f6fc;">📱 Interac<b id="mInterac" class="text-primary">0 $</b></div>
-            </div>
-        </div>
-
-        <h5 class="brand-color mb-3">Dernières ventes (cet événement)</h5>
-
-        <div id="tMarcheVentes" class="list-group list-group-flush"></div>
-    </div>
     </div>
 </div>

@@ -15,4 +15,12 @@
   #modalConfirm {
     z-index: 1065 !important;
   }
+  /* Rotation automatique de la flèche des sections pliables */
+  .collapse-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  [aria-expanded="true"] .collapse-arrow {
+    transform: rotate(180deg);
+  }
 </style>

@@ -64,7 +64,8 @@ function drawEvents(d) {
 
   if (first) {
     const t = evs.find(e => e.date === today());
-    if (t) { $('sEvt').value = t.nom; $('fEvt').value = t.nom; }
+    if (t) $('sEvt').value = t.nom;
+    $('fEvt').value = 'ALL';
     first = 0;
   } else {
     if (evs.some(e => e.nom === pS)) $('sEvt').value = pS;
@@ -268,10 +269,10 @@ function drawVentesTables(byArt, sortedArts, list) {
     const safeArt = String(x.article).replace(/'/g, "\\'");
     return `
       <tr>
-        <td><small>${x.date}</small></td>
+        <td class="text-nowrap"><small>${x.date}</small></td>
         <td>${x.evenement}</td>
         <td>${x.article} <span title="${x.paiement || 'Comptant'}">${iconPay}</span></td>
-        <td>${x.prix} $</td>
+        <td class="text-nowrap">${x.prix}&nbsp;$</td>
         <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${safeEvt}', '${safeArt}')">🗑️</button></td>
       </tr>
     `;

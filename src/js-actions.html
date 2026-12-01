@@ -48,11 +48,11 @@ function upD() {
 // MARCHÉ & VENTES (Ventes rapides, Ventes libres / Lots & Annulations)
 // ----------------------------------------------------------------------------------------------------
 
-function executerVente(id, paiement) {
+function executerVente(id, paiement, evtOverride) {
   const art = (D.inventaire || []).find(x => String(x.id) === String(id));
   if (!art || art.qte <= 0) return;
 
-  const evt = $('sEvt').value;
+  const evt = evtOverride || $('sEvt').value;
   const dStr = nowStr();
 
   art.qte--;
@@ -220,7 +220,17 @@ function validerLot() {
 }
 
 function vendDirect(id, mode) {
-  executerVente(id, mode || 'Comptant');
+  const art = (D.inventaire || []).find(x => String(x.id) === String(id));
+  if (!art || art.qte <= 0) return;
+
+  const paiement = mode || 'Comptant';
+  const icon = paiement === 'Interac' ? '📱' : '💵';
+
+  askConfirm(
+    'Confirmer la vente ponctuelle',
+    `Enregistrer la vente de « ${art.nom} » (${art.prix} $) payée par ${icon} ${paiement} ?`,
+    () => executerVente(id, paiement, 'Vente ponctuelle')
+  );
 }
 
 function addLotItem() {
