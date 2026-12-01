@@ -366,4 +366,71 @@ function openDoc() {
   win.document.close();
 }
 
+function toggleTaxes(isChecked) {
+  D.taxesIncluses = Boolean(isChecked);
+  google.script.run
+    .withFailureHandler(err => {
+      alert('Erreur de sauvegarde : ' + (err.message || err));
+      D.taxesIncluses = !isChecked;
+      if ($('chkTaxes')) $('chkTaxes').checked = D.taxesIncluses;
+    })
+    .setTaxesIncluses(APP_PIN, D.taxesIncluses);
+}
+
+function exportCSV() {
+  const selYear = $('fYear') ? $('fYear').value : 'ALL';
+  const selEvt = $('fEvt') ? $('fEvt').value : 'ALL';
+  const allVentes = D.ventes || [];
+  const listYear = selYear === 'ALL' ? allVentes : allVentes.filter(x => String(x.date).startsWith(selYear));
+  const list = selEvt === 'ALL' ? listYear : listYear.filter(x => x.evenement === selEvt);
+
+  if (!list.length) {
+    alert('Aucune vente à exporter pour cette sélection.');
+    return;
+  }
+
+  const withTax = Boolean(D.taxesIncluses);
+  const headers = withTax
+    ? ['Date', 'Evenement', 'Article', 'Paiement', 'Sous-total ($)', 'TPS 5% ($)', 'TVQ 9.975% ($)', 'Total ($)']
+    : ['Date', 'Evenement', 'Article', 'Paiement', 'Total ($)'];
+
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+  const rows = list.map(x => {
+    const dateOnly = String(x.date || '').slice(0, 10);
+    const total = Number(x.prix) || 0;
+    if (!withTax) {
+      return [esc(dateOnly), esc(x.evenement), esc(x.article), esc(x.paiement || 'Comptant'), total.toFixed(2)].join(',');
+    }
+    // Calcul inversé (prix affiché taxes incluses au Québec : facteur 1.14975)
+    const sousTotal = total / 1.14975;
+    const tps = sousTotal * 0.05;
+    const tvq = sousTotal * 0.09975;
+    return [
+      esc(dateOnly),
+      esc(x.evenement),
+      esc(x.article),
+      esc(x.paiement || 'Comptant'),
+      sousTotal.toFixed(2),
+      tps.toFixed(2),
+      tvq.toFixed(2),
+      total.toFixed(2)
+    ].join(',');
+  });
+
+  // Ajout du BOM UTF-8 (\uFEFF) pour que Excel et QuickBooks lisent parfaitement les accents
+  const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const cleanEvt = selEvt === 'ALL' ? 'Tous-evenements' : selEvt.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ventes-${selYear}-${cleanEvt}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 </script>

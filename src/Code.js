@@ -45,16 +45,37 @@ function getCatSheet(ss) {
   return ss.getSheetByName('Catégories') || ss.getSheetByName('Categories');
 }
 
-function getConfigTitre(ss) {
+function getConfig(ss) {
   const s = ss.getSheetByName('Configuration') || ss.getSheetByName('Config');
-  if (!s) return 'Gestion de Marché';
-  const val = s.getRange('B2').getValue();
-  return val ? String(val).trim() : 'Gestion de Marché';
+  if (!s) return { titre: 'Gestion de Marché', taxesIncluses: false };
+  const titre = String(s.getRange('B2').getValue() || 'Gestion de Marché').trim();
+  const taxVal = String(s.getRange('B3').getValue() || 'NON').trim().toUpperCase();
+  return {
+    titre,
+    taxesIncluses: (taxVal === 'OUI' || taxVal === 'YES' || taxVal === 'TRUE')
+  };
+}
+
+function setTaxesIncluses(pin, actif) {
+  const ss = getContext(pin);
+  let s = ss.getSheetByName('Configuration') || ss.getSheetByName('Config');
+  if (!s) {
+    s = ss.insertSheet('Configuration');
+    s.getRange('A1:B3').setValues([
+      ['Paramètre', 'Valeur'],
+      ['Titre', 'Gestion de Marché'],
+      ['Taxes incluses', actif ? 'OUI' : 'NON']
+    ]);
+  } else {
+    s.getRange('A3').setValue('Taxes incluses');
+    s.getRange('B3').setValue(actif ? 'OUI' : 'NON');
+  }
 }
 
 function getData(pin) {
   const ss = getContext(pin);
-  const titre = getConfigTitre(ss);
+  const { titre, taxesIncluses } = getConfig(ss);
+
   const t0 = Date.now();
   const tz = ss.getSpreadsheetTimeZone();
 
@@ -110,5 +131,5 @@ function getData(pin) {
     });
   }
 
-  return { inventaire, evenements, ventes, categories, titre, perf: Date.now() - t0 };
+  return { inventaire, evenements, ventes, categories, titre, taxesIncluses, perf: Date.now() - t0 };
 }

@@ -20,6 +20,7 @@ function setEmojiFavicon(emoji) {
 
 function draw(d) {
   D = d;
+
   if (d.titre) {
     document.title = d.titre;
     const h5 = document.querySelector('h5.brand-color');
@@ -27,6 +28,8 @@ function draw(d) {
     const firstChar = Array.from(d.titre.trim()).at(0);
     if (firstChar) setEmojiFavicon(firstChar);
   }
+
+  if ($('chkTaxes')) $('chkTaxes').checked = Boolean(d.taxesIncluses);
 
   const evs = [...(d.evenements || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const optsMarche = evs.map(e => `<option value="${e.nom}">${e.nom}</option>`).join('');
