@@ -187,70 +187,89 @@ function drawV() {
   const listYear = selYear === 'ALL' ? allVentes : allVentes.filter(x => String(x.date).startsWith(selYear));
   const list = selEvt === 'ALL' ? listYear : listYear.filter(x => x.evenement === selEvt);
 
-  $('kTot').innerText = list.reduce((s, x) => s + x.prix, 0) + ' $';
+  const byArt = {};
+  list.forEach(x => {
+    byArt[x.article] = byArt[x.article] || { q: 0, t: 0 };
+    byArt[x.article].q++;
+    byArt[x.article].t += (Number(x.prix) || 0);
+  });
+  const sortedArts = Object.keys(byArt).sort((a, b) => byArt[b].t - byArt[a].t);
+
+  drawVentesKPIs(list);
+  drawVentesTop5(byArt, sortedArts);
+  drawVentesByEvt(listYear);
+  drawVentesTables(byArt, sortedArts, list);
+}
+
+function drawVentesKPIs(list) {
+  $('kTot').innerText = list.reduce((s, x) => s + (Number(x.prix) || 0), 0) + ' $';
   $('kCnt').innerText = list.length;
+
   const stockVal = (D.inventaire || []).reduce((s, x) => s + ((Number(x.qte) || 0) * (Number(x.prix) || 0)), 0);
   if ($('kStockVal')) $('kStockVal').innerText = stockVal + ' $';
 
-  const totCash = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + x.prix, 0);
-  const totInterac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + x.prix, 0);
+  const totCash = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
+  const totInterac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
   if ($('kCash')) $('kCash').innerText = totCash + ' $';
   if ($('kInterac')) $('kInterac').innerText = totInterac + ' $';
+}
 
-  const m = {};
-  list.forEach(x => {
-    m[x.article] = m[x.article] || { q: 0, t: 0 };
-    m[x.article].q++;
-    m[x.article].t += x.prix;
-  });
-  const sortedArts = Object.keys(m).sort((a, b) => m[b].t - m[a].t);
+function drawVentesTop5(byArt, sortedArts) {
+  if (!$('tTop5')) return;
+  const top5 = sortedArts.slice(0, 5);
+  const maxRev = top5.length ? byArt[top5.at(0)].t : 1;
 
-  if ($('tTop5')) {
-    const top5 = sortedArts.slice(0, 5);
-    const maxRev = top5.length ? m[top5.at(0)].t : 1;
-    $('tTop5').innerHTML = top5.map((k, idx) => {
-      const pct = Math.round((m[k].t / maxRev) * 100);
-      return `
-        <div class="mb-2">
-          <div class="d-flex justify-content-between small mb-1">
-            <span><b>#${idx + 1}</b> ${k} <span class="text-muted">(${m[k].q} vendus)</span></span>
-            <span class="fw-bold brand-color">${m[k].t} $</span>
-          </div>
-          <div class="progress" style="height: 6px;">
-            <div class="progress-bar" style="width: ${pct}%; background-color: #8b3a62;"></div>
-          </div>
+  $('tTop5').innerHTML = top5.map((k, idx) => {
+    const pct = Math.round((byArt[k].t / maxRev) * 100);
+    return `
+      <div class="mb-2">
+        <div class="d-flex justify-content-between small mb-1">
+          <span><b>#${idx + 1}</b> ${k} <span class="text-muted">(${byArt[k].q} vendus)</span></span>
+          <span class="fw-bold brand-color">${byArt[k].t} $</span>
         </div>
-      `;
-    }).join('') || '<div class="text-muted small">Aucune vente pour cette période</div>';
-  }
+        <div class="progress" style="height: 6px;">
+          <div class="progress-bar" style="width: ${pct}%; background-color: #8b3a62;"></div>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="text-muted small">Aucune vente pour cette période</div>';
+}
 
-  if ($('tByEvt')) {
-    const byE = {};
-    listYear.forEach(x => {
-      byE[x.evenement] = byE[x.evenement] || { q: 0, t: 0 };
-      byE[x.evenement].q++;
-      byE[x.evenement].t += x.prix;
-    });
-    const sortedEvts = Object.keys(byE).sort((a, b) => byE[b].t - byE[a].t);
-    $('tByEvt').innerHTML = sortedEvts.map(e => `
-      <tr>
-        <td>${e}</td>
-        <td class="text-center">${byE[e].q}</td>
-        <td class="text-end fw-bold">${byE[e].t} $</td>
-      </tr>
-    `).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
-  }
+function drawVentesByEvt(listYear) {
+  if (!$('tByEvt')) return;
+  const byE = {};
+  listYear.forEach(x => {
+    byE[x.evenement] = byE[x.evenement] || { q: 0, t: 0 };
+    byE[x.evenement].q++;
+    byE[x.evenement].t += (Number(x.prix) || 0);
+  });
+  const sortedEvts = Object.keys(byE).sort((a, b) => byE[b].t - byE[a].t);
 
-  $('tRes').innerHTML = sortedArts.map(k => `<tr><td>${k}</td><td>${m[k].q}</td><td>${m[k].t} $</td></tr>`).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+  $('tByEvt').innerHTML = sortedEvts.map(e => `
+    <tr>
+      <td>${e}</td>
+      <td class="text-center">${byE[e].q}</td>
+      <td class="text-end fw-bold">${byE[e].t} $</td>
+    </tr>
+  `).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+}
+
+function drawVentesTables(byArt, sortedArts, list) {
+  $('tRes').innerHTML = sortedArts.map(k =>
+    `<tr><td>${k}</td><td>${byArt[k].q}</td><td>${byArt[k].t} $</td></tr>`
+  ).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+
   $('tDet').innerHTML = [...list].reverse().map(x => {
     const iconPay = x.paiement === 'Interac' ? '📱' : '💵';
+    const safeEvt = String(x.evenement).replace(/'/g, "\\'");
+    const safeArt = String(x.article).replace(/'/g, "\\'");
     return `
       <tr>
         <td><small>${x.date}</small></td>
         <td>${x.evenement}</td>
         <td>${x.article} <span title="${x.paiement || 'Comptant'}">${iconPay}</span></td>
         <td>${x.prix} $</td>
-        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${String(x.evenement).replace(/'/g, "\\'")}', '${String(x.article).replace(/'/g, "\\'")}')">🗑️</button></td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${safeEvt}', '${safeArt}')">🗑️</button></td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';

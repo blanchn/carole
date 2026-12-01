@@ -103,7 +103,11 @@
           <select id="vlArtSel" class="form-select"></select>
           <button type="button" class="btn btn-outline-secondary fw-bold" onclick="addLotItem()">+ Ajouter</button>
         </div>
-        <ul id="vlItemsList" class="list-group list-group-flush mb-3 small"></ul>
+        <ul id="vlItemsList" class="list-group list-group-flush mb-2 small"></ul>
+
+        <div id="vlRegularTotalBox" class="text-end small text-muted mb-3 d-none">
+          Prix régulier cumulé : <b id="vlRegularTotal" class="text-dark">0 $</b>
+        </div>
 
         <div class="mb-2">
           <label class="form-label">Description de la vente</label>
