@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 
 let APP_PIN = (typeof URL_PIN !== 'undefined' && URL_PIN)
   ? URL_PIN
-  : (localStorage.getItem('carole_app_pin') || '');
+  : (localStorage.getItem('marche_app_pin') || '');
 
 const showLoad = show => { const el = $('loader'); if (el) el.classList.toggle('d-none', !show); };
 const bgSave = (fnName, ...args) => {
@@ -25,13 +25,13 @@ function chargerDonnees(pinSaisi) {
   showLoad(true);
   google.script.run
     .withSuccessHandler(data => {
-      localStorage.setItem('carole_app_pin', APP_PIN);
+      localStorage.setItem('marche_app_pin', APP_PIN);
       draw(data);
       showLoad(false);
     })
     .withFailureHandler(err => {
       showLoad(false);
-      localStorage.removeItem('carole_app_pin');
+      localStorage.removeItem('marche_app_pin');
       demanderPin(err.message.includes('PIN') ? 'Code PIN incorrect. Réessayez :' : err.message);
     })
     .getData(APP_PIN);
