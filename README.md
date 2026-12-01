@@ -1,76 +1,75 @@
-# 🛍️ Gestion de Marchés & Inventaire — Application Web (PWA)
+# 🧵 Gestion de Marchés & Inventaire Artisanal (PWA)
 
-Une application web mobile-first légère et multi-utilisateurs conçue pour les artisans, créateurs et commerçants en marchés publics ou salons d'exposition. Elle transforme un simple fichier **Google Sheets** en un point de vente (POS) complet et un gestionnaire d'inventaire en temps réel.
+Application web mobile-first (Progressive Web App) conçue pour aider les artisans et exposants à gérer leurs **ventes en direct**, leur **inventaire** et leurs **statistiques annuelles** lors des marchés, salons et expositions.
 
 ---
 
 ## ✨ Fonctionnalités principales
 
-### 1. 🎄 Mode Marché (Point de vente rapide)
-* **Sélection automatique de l'événement :** Détecte automatiquement le marché du jour (ou permet d'en créer un nouveau à la volée).
-* **Encaissement en 1 clic :** Suivi séparé des paiements **💵 Comptant** et **📱 Interac**.
-* **Filtres instantanés :** Recherche en direct par nom d'article, filtrage par catégories personnalisables et masquage automatique des articles épuisés.
-* **Correction rapide :** Historique des dernières ventes du marché avec annulation en un clic et remise en stock immédiate.
-
-### 2. 📦 Gestion d'Inventaire & Mode Hors-Ligne
-* **Ajustement rapide :** Modification directe des quantités (`−` / `+`), des prix et des catégories.
-* **Ventes hors marché :** Enregistrement de ventes ponctuelles directement depuis l'atelier.
-* **🖨️ Fiche de pointage PDF :** Génération instantanée d'une feuille imprimable avec cases à cocher (`☐`) correspondant au stock exact, idéale pour les lieux sans réseau cellulaire.
-
-### 3. 📊 Tableau de bord & Statistiques
-* **Filtres dynamiques :** Analyse par année et par événement.
-* **Indicateurs clés :** Chiffre d'affaires total, répartition **Comptant vs Interac**, valeur totale du stock restant, **Top 5** des meilleures ventes et rendement comparatif par marché.
-
-### 4. 🔐 Architecture Multi-Commerçants (Multi-Tenant) & PWA
-* **Code unique, données isolées :** Chaque commerçant utilise son propre fichier **Google Sheets** et son propre titre/logo, relié au moteur central via une clé secrète unique (`?pin=...`).
-* **Installation mobile (PWA) :** S'installe directement sur l'écran d'accueil iOS et Android avec icône personnalisée, sans passer par l'App Store.
-* **Documentation & Code QR intégrés (`❓`) :** Génération dynamique d'un guide d'installation avec code QR personnalisé pour chaque vendeur.
+* **🎄 Mode Marché (Vente rapide sur place) :**
+  * Sélection automatique de l'événement du jour (avec gestion des dates multi-jours).
+  * Enregistrement des ventes en un clic avec choix du mode de paiement (**💵 Comptant** ou **📱 Interac**).
+  * Filtres instantanés par catégorie, recherche rapide et masquage automatique des articles épuisés.
+  * Annulation immédiate en cas d'erreur de clic (remise en stock automatique).
+* **📦 Gestion d'Inventaire & Fiche Hors-Ligne :**
+  * Ajustement rapide des quantités (`−` / `+`), ajout, modification et gestion des catégories personnalisées.
+  * Ventes ponctuelles hors événement enregistrées directement depuis l'inventaire.
+  * **🖨️ Fiche de pointage PDF :** Génération d'une feuille imprimable avec cases à cocher (`☐`) adaptée aux lieux sans réseau cellulaire ni Wi-Fi.
+* **📊 Tableau de bord & Statistiques :**
+  * Bilan financier filtrable par **année** et par **événement**.
+  * Répartition **Comptant vs Interac**, valeur totale du stock restant, **Top 5** des meilleures ventes et comparatif par marché.
+* **❓ Guide & Installation QR intégrés :**
+  * Bouton d'aide générant à la volée une page web avec mode d'emploi, lien direct copiable et **code QR personnalisé** pour installation sur iOS et Android.
 
 ---
 
-## 🏗️ Architecture technique
+## 🏗️ Architecture technique (Multi-Locataire)
 
-* **Frontend (GitHub Pages — `/docs`) :** HTML5, Bootstrap 5, JavaScript Vanilla, manifestes PWA et icônes dédiées par commerçant.
-* **Backend (Google Apps Script — `/src`) :** API serveur sans base de données externe, lecture/écriture sécurisée via `PropertiesService` et `SpreadsheetApp`.
-* **Base de données :** Google Sheets (un fichier autonome par commerçant avec les onglets `Inventaire`, `Ventes`, `Événements`, `Catégories` et `Configuration`).
+* **Frontend / PWA :** HTML5, Bootstrap 5, JavaScript vanilla, hébergé gratuitement sur **GitHub Pages** (`docs/`). Chaque exposant dispose de son propre sous-dossier (`docs/<vendeur>/`) pour afficher son icône Canva et son `manifest.json` sur l'écran d'accueil.
+* **Backend :** **Google Apps Script** (`src/`), exposé en Web App (`doGet` + `google.script.run`).
+* **Base de données & Registre Maître :**
+  * Chaque exposant possède son propre classeur **Google Sheets** (partagé en mode *Éditeur* avec le compte moteur), contenant ses données et son titre personnalisé (`Configuration!B2`).
+  * Un classeur privé **Registre Maître** (`MASTER_SHEET_ID`) associe chaque clé secrète (`PIN`) à la feuille du vendeur et permet d'activer ou suspendre un accès (`OUI` / `NON`) sans modifier le code.
 
 ---
 
-## 📁 Structure du dépôt
+## 📂 Structure du projet
 
 ```text
-├── docs/                  # Hébergement GitHub Pages (Frontend PWA)
-│   ├── index.html         # Redirection principale
-│   ├── carole/            # Espace PWA dédié (icônes + manifest)
-│   └── test/              # Environnement de test isolé
-├── src/                   # Code source Google Apps Script (clasp)
-│   ├── Code.js            # Routage, authentification PIN et lecture des données
-│   ├── ServerSide*.js     # Opérations CRUD (Inventaire, Ventes, Catégories)
-│   ├── Index.html         # Interface principale
-│   └── js-*.html          # Logique client, rendu UI et génération PDF/QR
-├── deploy.sh              # Script automatisé de déploiement (clasp + Git)
-└── README-ADMIN.md        # Guide d'intégration d'un nouveau commerçant
+├── docs/                   # Site statique GitHub Pages (PWA)
+│   ├── index.html          # Redirection automatique vers ./carole/
+│   ├── carole/             # Dossier PWA personnalisé (icônes Canva + manifest)
+│   └── test/               # Environnement de test isolé
+├── src/                    # Code source Google Apps Script
+│   ├── appsscript.json     # Configuration du projet et permissions Web App
+│   ├── Code.js             # Routage, authentification Registre Maître et lecture
+│   ├── ServerSideInventaire.js
+│   ├── ServerSideVentes.js
+│   ├── ServerSideCategories.js
+│   ├── Index.html          # Structure de l'interface
+│   ├── css.html            # Styles personnalisés
+│   ├── js-state.html       # État global et gestion de la clé secrète
+│   ├── js-draw.html        # Rendu dynamique de l'interface
+│   └── js-actions.html     # Actions utilisateur, impression PDF et aide QR
+├── deploy.sh               # Script automatisé de déploiement (clasp push & deploy)
+├── README.md               # Documentation générale du projet
+└── README-ADMIN.md         # Guide d'intégration d'un nouveau vendeur
 ```
 
 ---
 
-## 🚀 Déploiement rapide
+## 🚀 Déploiement et maintenance
 
-1. **Mise à jour du serveur Google Apps Script :**
+1. **Déployer les modifications vers Google Apps Script :**
    ```bash
    ./deploy.sh "Description de la mise à jour"
    ```
-   *(Ou via la tâche VS Code `🚀 Déployer App` / `Cmd + Shift + B`).*
-
-2. **Mise à jour de l'interface GitHub Pages (`/docs`) :**
+   *(Ou via la tâche VS Code **`🚀 Déployer App`** / `Cmd + Shift + B`).*
+2. **Publier les modifications de `docs/` sur GitHub Pages :**
    ```bash
    git add .
-   git commit -m "Mise à jour interface"
+   git commit -m "Description de la mise à jour"
    git push
    ```
 
----
-
-## 📖 Documentation administrateur
-
-Pour ajouter un nouveau commerçant, générer son modèle Google Sheets (`/copy`), configurer ses icônes et activer sa clé d'accès dans `TENANTS`, consultez le fichier **[README-ADMIN.md](./README-ADMIN.md)**.
+👉 Pour ajouter un nouvel exposant, consultez le guide détaillé dans **[README-ADMIN.md](./README-ADMIN.md)**.
