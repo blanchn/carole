@@ -48,13 +48,15 @@ function getCatSheet(ss) {
 }
 
 function getConfig(ss) {
-  const s = ss.getSheetByName('Configuration') || ss.getSheetByName('Config');
-  if (!s) return { titre: 'Gestion de Marché', taxesIncluses: false };
+  const s = ss.getSheetByName('Configuration');
+  if (!s) return { titre: 'Gestion de Marché', taxesIncluses: false, appUrl: '' };
   const titre = String(s.getRange('B2').getValue() || 'Gestion de Marché').trim();
-  const taxVal = String(s.getRange('B3').getValue() || 'NON').trim().toUpperCase();
+  const taxVal = String(s.getRange('B3').getValue() || '').trim().toUpperCase();
+  const appUrl = String(s.getRange('B5').getValue() || '').trim();
   return {
     titre,
-    taxesIncluses: (taxVal === 'OUI' || taxVal === 'YES' || taxVal === 'TRUE')
+    taxesIncluses: (taxVal === 'OUI' || taxVal === 'YES' || taxVal === 'TRUE'),
+    appUrl
   };
 }
 
@@ -76,7 +78,7 @@ function setTaxesIncluses(pin, actif) {
 
 function getData(pin) {
   const ss = getContext(pin);
-  const { titre, taxesIncluses } = getConfig(ss);
+  const { titre, taxesIncluses, appUrl } = getConfig(ss);
 
   const t0 = Date.now();
   const tz = ss.getSpreadsheetTimeZone();
@@ -133,5 +135,5 @@ function getData(pin) {
     });
   }
 
-  return { inventaire, evenements, ventes, categories, titre, taxesIncluses, perf: Date.now() - t0 };
+  return { inventaire, evenements, ventes, categories, titre, taxesIncluses, appUrl, perf: Date.now() - t0 };
 }

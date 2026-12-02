@@ -677,9 +677,18 @@ function openDoc() {
   const base = (typeof PARENT_URL !== 'undefined' && PARENT_URL)
     ? PARENT_URL
     : window.location.href.split('?').at(0);
-  const fullUrl = APP_PIN
-    ? `${base}${base.includes('?') ? '&' : '?'}pin=${encodeURIComponent(APP_PIN)}`
-    : base;
+
+  let fullUrl = '';
+  if (typeof PARENT_URL !== 'undefined' && PARENT_URL) {
+    fullUrl = APP_PIN
+      ? `${PARENT_URL}${PARENT_URL.includes('?') ? '&' : '?'}pin=${encodeURIComponent(APP_PIN)}`
+      : PARENT_URL;
+  } else if (D.appUrl) {
+    fullUrl = D.appUrl;
+  } else {
+    const base = window.location.href.split('?').at(0);
+    fullUrl = APP_PIN ? `${base}?pin=${encodeURIComponent(APP_PIN)}` : base;
+  }
 
   // Génère le code QR localement via la librairie chargée dans Index.html
   const tmpDiv = document.createElement('div');
