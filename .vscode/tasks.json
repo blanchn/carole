@@ -17,8 +17,8 @@
       },
       "options": {
         "statusbar": {
-          "label": "✅ Déployé !",
-          "color": "#00FF66"
+          "label": "🚀 Déployer gestion-marches",
+          "color": "#00BFFF"
         }
       }
     },
