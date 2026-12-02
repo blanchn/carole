@@ -1,6 +1,6 @@
 {
-  "name": "Test Gestion de marché",
-  "short_name": "Gestion de marché",
+  "name": "Les tricots de Nathalie",
+  "short_name": "Les tricots de Nathalie",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
