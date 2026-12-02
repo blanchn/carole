@@ -371,6 +371,22 @@ function toggleSearchInv(forceState) {
   }
 }
 
+function togglePay(dateStr, evt, nomArticle) {
+  const target = [...(D.ventes || [])].reverse().find(x =>
+    String(x.date).slice(0, 16) === String(dateStr).slice(0, 16) &&
+    String(x.evenement) === String(evt) &&
+    String(x.article) === String(nomArticle)
+  );
+  if (!target) return;
+
+  const nouveauMode = (target.paiement === 'Interac') ? 'Comptant' : 'Interac';
+  target.paiement = nouveauMode;
+
+  draw(D);
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  bgSave('basculerPaiementVente', dateStr, evt, nomArticle, nouveauMode);
+}
+
 // ----------------------------------------------------------------------------------------------------
 // INVENTAIRE & CATÉGORIES (Ajout, Modification, Ajustement +/-, Suppression & Filtres)
 // ----------------------------------------------------------------------------------------------------

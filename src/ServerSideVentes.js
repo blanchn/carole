@@ -92,3 +92,22 @@ function annulerVente(pin, dateStr, evt, nomArticle) {
     }
   }
 }
+
+function basculerPaiementVente(pin, dateStr, evt, nomArticle, nouveauMode) {
+  const ss = getContext(pin);
+  const sV = ss.getSheetByName('Ventes');
+  const d = sV.getRange('A2:E5000').getValues();
+
+  for (let i = d.length - 1; i >= 0; i--) {
+    const r = d.at(i);
+    if (!r.at(0)) continue;
+    const dCell = r.at(0) instanceof Date
+      ? Utilities.formatDate(r.at(0), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
+      : String(r.at(0)).slice(0, 16);
+
+    if (dCell === String(dateStr).slice(0, 16) && String(r.at(1)) === String(evt) && String(r.at(2)) === String(nomArticle)) {
+      sV.getRange(i + 2, 5).setValue(String(nouveauMode));
+      break;
+    }
+  }
+}

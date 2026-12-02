@@ -5,16 +5,48 @@
   .btn-brand:hover { background-color: #702d4e; color: #fff; }
   .nav-pills .nav-link.active { background-color: #8b3a62; }
   .nav-pills .nav-link { color: #8b3a62; font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  .item-btn { background: #fff; border: 2px solid #8b3a62; border-radius: 8px; padding: 12px; transition: 0.15s; }
+
+  /* Grille d'articles compacte (3 colonnes sur cellulaire, fluide sur grand écran) */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  @media (min-width: 576px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
+  }
+
+  .item-btn {
+    background: #fff;
+    border: 2px solid #8b3a62;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 0.85rem;
+    line-height: 1.25;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: 0.15s;
+  }
+  .item-btn b {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+  }
+  .item-btn small { font-size: 0.72rem; }
   .item-btn:active { background: #8b3a62; color: #fff; }
   .item-btn:disabled { border-color: #dee2e6; color: #adb5bd; background: #f8f9fa; }
+
   .kpi-box { background: #f4eef1; border-radius: 8px; padding: 12px; text-align: center; }
   .kpi-box b { display: block; font-size: 1.4rem; color: #8b3a62; }
+
   /* Superposition correcte de la modale de confirmation au-dessus d'une autre modale */
   #modalConfirm {
     z-index: 1065 !important;
   }
+
   /* Rotation automatique de la flèche des sections pliables */
   .collapse-arrow {
     display: inline-block;
