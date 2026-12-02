@@ -27,11 +27,13 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 ## 2. Procédure d'ajout d'un nouveau vendeur (5 minutes)
 
 ### Étape 1 : Récupérer le Google Sheet du vendeur
+
 1. Envoyez le message d'accueil (section 4 ci-dessous) avec le lien modèle se terminant par **`/copy`**.
 2. Vérifiez que le vendeur a bien partagé sa copie avec votre compte Gmail en mode **Éditeur**.
 3. Copiez l'**ID unique** à 44 caractères situé dans l'URL de sa feuille (entre `/d/` et `/edit`).
 
 ### Étape 2 : Activer le vendeur dans `Registre des tenants`
+
 1. Ouvrez votre classeur privé **`Registre des tenants`** dans votre Google Drive (onglet **`Tenants`**).
 2. Inventez une clé secrète unique et difficile à deviner (20+ caractères aléatoires), par exemple :
    `sophie_8a4b2c9d1e7f3a6b5c0d`
@@ -44,6 +46,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 *(Pour suspendre temporairement l'accès d'un vendeur à tout moment, passez simplement sa colonne `D` à **`NON`**).*
 
 ### Étape 3 : Créer le sous-dossier d'icônes sur GitHub (`docs/`)
+
 1. Dans **Canva**, créez un visuel carré de **`512 × 512 px`** (fond plein, sans transparence) et exportez deux fichiers PNG :
    * **`icon-512.png`** (`512 × 512 px`) — utilisée pour l'icône d'application et affichée automatiquement dans l'en-tête de l'app
    * **`icon-192.png`** (`192 × 192 px`)
@@ -53,6 +56,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
    * `docs/sophie/manifest.json` (`"name"` et `"short_name"`)
    * `docs/sophie/index.html` (`<title>` et `apple-mobile-web-app-title` — vérifiez que le script transmet bien `pin`, `parentUrl` et `icon`)
 5. Publiez sur GitHub :
+
    ```bash
    git add docs/sophie
    git commit -m "Ajout tenant sophie"
@@ -60,6 +64,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
    ```
 
 ### Étape 4 : Tester et remettre le Code QR au vendeur
+
 1. Ouvrez l'URL complète du vendeur dans votre navigateur :
    `https://VOTRE_NOM.github.io/VOTRE_DEPOT/sophie/?pin=sophie_8a4b2c9d1e7f3a6b5c0d`
 2. Vérifiez que son icône Canva, son titre, ses catégories et son inventaire s'affichent correctement.
@@ -70,6 +75,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 ## 3. Rappel : Configuration serveur (`MASTER_SHEET_ID`)
 
 Dans **Google Apps Script > Paramètres du projet (⚙️) > Propriétés du script**, une seule propriété est requise :
+
 * **`MASTER_SHEET_ID`** : L'ID à 44 caractères de votre classeur **`Registre des tenants`**.
 
 *(Aucun redéploiement `./deploy.sh` n'est nécessaire lorsque vous ajoutez, modifiez ou suspendez un vendeur dans **`Registre des tenants`**).*
@@ -88,10 +94,12 @@ Dans **Google Apps Script > Paramètres du projet (⚙️) > Propriétés du scr
 >
 > **2. Personnaliser ton atelier :**
 > Dans le fichier qui vient de s’ouvrir, clique sur l’onglet **Configuration** tout en bas :
+>
 > * En **B2**, remplace *« Mon Atelier »* par le nom de ton entreprise (ex : *🕯️ Les Bougies de Sophie*).
 > * En **B3**, indique **OUI** si tes prix incluent les taxes (TPS/TVQ) ou **NON** sinon (tu pourras aussi changer ce réglage directement dans l’application).
 >
 > **3. Connecter ton fichier à l’application :**
+>
 > * Clique sur le bouton bleu **Partager** en haut à droite de ton fichier.
 > * Ajoute mon adresse courriel (**[TON_ADRESSE@gmail.com]**) avec le rôle **Éditeur**, puis clique sur **Envoyer**.
 > * Copie l’adresse web de ton fichier (en haut dans ton navigateur) et envoie-la-moi en réponse à ce message !
