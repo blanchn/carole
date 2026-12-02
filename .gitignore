@@ -1,0 +1,9 @@
+.clasp.json
+.clasprc.json
+package-lock.json
+node_modules/*
+
+# Fichiers temporaires VS Code / Clasp Watch
+.vscode/.clasp-watch.pid
+.vscode/.clasp-watch.json
+.vscode/settings.json

@@ -27,7 +27,7 @@ function getContext(pin) {
 function doGet(e) {
   const t = HtmlService.createTemplateFromFile('Index');
   t.urlPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin).trim() : '';
-  t.parentUrl = (e && e.parameter && e.parameter.url) ? String(e.parameter.url).trim() : '';
+  t.parentUrl = (e && e.parameter && (e.parameter.parentUrl || e.parameter.url)) ? String(e.parameter.parentUrl || e.parameter.url).trim() : '';
   t.iconUrl = (e && e.parameter && e.parameter.icon) ? String(e.parameter.icon).trim() : '';
   return t.evaluate()
     .setTitle('Gestion de Marché')

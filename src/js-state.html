@@ -105,6 +105,17 @@ window.onload = () => {
     if ($('modalConfirm')) modalConfirmObj = new bootstrap.Modal($('modalConfirm'));
     if ($('modalNewEvt')) modalNewEvtObj = new bootstrap.Modal($('modalNewEvt'));
   }
+
+  const modalCatsEl = $('modalCats');
+  if (modalCatsEl) {
+    modalCatsEl.addEventListener('hidden.bs.modal', () => {
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    });
+  }
+
   if ($('confirmBtn')) $('confirmBtn').onclick = () => { if (pendingAction) pendingAction(); modalConfirmObj.hide(); };
   if ($('nDate')) $('nDate').value = today();
   

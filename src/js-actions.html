@@ -355,6 +355,22 @@ function toggleSearchMarche(forceState) {
   }
 }
 
+function toggleSearchInv(forceState) {
+  const box = $('searchInvBox');
+  const inp = $('searchInv');
+  if (!box || !inp) return;
+
+  const shouldShow = (typeof forceState === 'boolean') ? forceState : box.classList.contains('d-none');
+  if (shouldShow) {
+    box.classList.remove('d-none');
+    inp.focus();
+  } else {
+    inp.value = '';
+    box.classList.add('d-none');
+    draw(D);
+  }
+}
+
 // ----------------------------------------------------------------------------------------------------
 // INVENTAIRE & CATÉGORIES (Ajout, Modification, Ajustement +/-, Suppression & Filtres)
 // ----------------------------------------------------------------------------------------------------
@@ -632,9 +648,18 @@ function printSheet() {
 }
 
 function openDoc() {
-  const titre = D.titre || 'Gestion de Marché';
-  const base = (typeof PARENT_URL !== 'undefined' && PARENT_URL) ? PARENT_URL : window.location.href.split('?').at(0);
-  const fullUrl = APP_PIN ? `${base}?pin=${encodeURIComponent(APP_PIN)}` : base;
+  const hasCustomIcon = (typeof ICON_URL !== 'undefined' && ICON_URL);
+  const rawTitle = D.titre || 'Gestion de Marché';
+  const titre = hasCustomIcon
+    ? rawTitle.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '')
+    : rawTitle;
+
+  const base = (typeof PARENT_URL !== 'undefined' && PARENT_URL)
+    ? PARENT_URL
+    : window.location.href.split('?').at(0);
+  const fullUrl = APP_PIN
+    ? `${base}${base.includes('?') ? '&' : '?'}pin=${encodeURIComponent(APP_PIN)}`
+    : base;
 
   // Génère le code QR localement via la librairie chargée dans Index.html
   const tmpDiv = document.createElement('div');
@@ -647,6 +672,7 @@ function openDoc() {
     <!DOCTYPE html>
     <html lang="fr">
     <head>
+      <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>Aide & Installation - ${titre}</title>
       <style>
@@ -697,25 +723,28 @@ function openDoc() {
       <div class="card">
         <h2>1. 🎄 Onglet Marché (Vendre sur place)</h2>
         <ul>
-          <li><b>Événement :</b> Le marché du jour se sélectionne automatiquement (cliquez sur <b>+ Nouveau</b> pour en créer un).</li>
-          <li><b>Paiement & Vente :</b> Choisissez <b>💵 Comptant</b> ou <b>📱 Interac</b>, filtrez par catégorie si besoin, puis cliquez sur l'article vendu.</li>
-          <li><b>Erreur de clic ?</b> Cliquez sur la poubelle 🗑️ dans <i>Dernières ventes</i> en bas de l'écran pour annuler et remettre en stock.</li>
+          <li><b>Événement :</b> Le marché du jour se sélectionne automatiquement (cliquez sur <b>+ Nouveau</b> pour en créer un ou sur <b>📅</b> pour ajuster sa date).</li>
+          <li><b>Vente rapide :</b> Choisissez <b>💵 Comptant</b> ou <b>📱 Interac</b>, filtrez par catégorie ou via <b>🔍 Chercher</b>, puis cliquez sur l'article vendu.</li>
+          <li><b>🛒 Mode Lot (rabais sur plusieurs articles) :</b> Activez l'interrupteur <b>🛒 Lot</b>, cliquez sur les articles choisis dans la grille, ajustez le prix global et appuyez sur <b>Encaisser</b>.</li>
+          <li><b>Bilan & Annulation :</b> Suivez en direct le <b>Total</b>, l'argent en <b>💵 Caisse</b> et les virements <b>📱 Interac</b>, ou cliquez sur 🗑️ pour annuler une erreur.</li>
+          <li><b>Mode sans Wi-Fi :</b> Si le réseau coupe, vos ventes sont sauvegardées sur le téléphone et envoyées automatiquement dès le retour du signal.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h2>2. 📦 Onglet Inventaire (À l'atelier et sans Wi-Fi)</h2>
+        <h2>2. 📦 Onglet Inventaire (À l'atelier)</h2>
         <ul>
           <li><b>Gérer le stock :</b> Utilisez <b>−</b> / <b>+</b> pour ajuster les quantités, ✏️ pour modifier un article, ou <b>🏷️ Catégories</b> pour gérer vos rayons.</li>
           <li><b>Vente hors marché :</b> Cliquez sur <b>💵</b> (Comptant) ou <b>📱</b> (Interac) sur la ligne d'un article pour enregistrer une vente ponctuelle.</li>
-          <li><b>Marché sans Wi-Fi (🖨️ Fiche PDF) :</b> Imprimez votre feuille de pointage avec des cases à cocher ☐ correspondant exactement à votre stock.</li>
+          <li><b>🖨️ Fiche PDF :</b> Imprimez votre feuille de pointage papier avec des cases à cocher ☐ correspondant à votre stock.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h2>3. 📊 Onglet Ventes (Bilan et statistiques)</h2>
+        <h2>3. 📊 Onglet Ventes (Bilan & Comptabilité)</h2>
         <ul>
-          <li>Filtrez par <b>année</b> et par <b>événement</b> pour voir le total des ventes, la répartition <b>Comptant vs Interac</b>, votre <b>Top 5</b> et le rendement de chaque marché.</li>
+          <li>Consultez vos indicateurs financiers, dépliez le <b>🏆 Top 5</b>, le <b>📅 Rendement par événement</b> ou le détail <b>📦 Par article</b>.</li>
+          <li><b>📥 Export CSV :</b> Téléchargez vos ventes pour Excel ou QuickBooks (activez <b>Taxes incluses TPS/TVQ</b> si vous êtes inscrit aux taxes).</li>
         </ul>
       </div>
     </body>

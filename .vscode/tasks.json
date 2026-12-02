@@ -2,25 +2,60 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "🚀 Déployer App",
+      "label": "🚀 Déployer",
       "type": "shell",
-      "command": "./deploy.sh \"${input:commitMsg}\"",
+      "command": "node .vscode/deploy-run.js",
       "group": {
         "kind": "build",
         "isDefault": true
       },
       "presentation": {
-        "reveal": "always",
+        "reveal": "never",
+        "focus": false,
+        "showReuseMessage": false,
         "panel": "shared"
+      },
+      "options": {
+        "statusbar": {
+          "label": "🚀 Déployer gestion-marches",
+          "color": "#00BFFF"
+        }
       }
-    }
-  ],
-  "inputs": [
+    },
     {
-      "id": "commitMsg",
-      "type": "promptString",
-      "description": "Message de déploiement :",
-      "default": "Mise à jour"
+      "label": "⬆️ Clasp Push",
+      "type": "shell",
+      "command": "node .vscode/push-run.js",
+      "presentation": {
+        "reveal": "never",
+        "focus": false,
+        "showReuseMessage": false,
+        "panel": "shared"
+      },
+      "options": {
+        "statusbar": {
+          "label": "⬆️ Clasp Push",
+          "color": "#00BFFF"
+        }
+      }
+    },
+    {
+      "label": "👀 Clasp Watch (Auto-push)",
+      "type": "shell",
+      "command": "node .vscode/watch-toggle.js",
+      "presentation": {
+        "reveal": "never",
+        "focus": false,
+        "showReuseMessage": false,
+        "panel": "new"
+      },
+      "options": {
+        "statusbar": {
+          "label": "$(sync~spin) CLASP WATCH ACTIF",
+          "color": "#00FF66",
+          "hide": false
+        }
+      }
     }
   ]
 }

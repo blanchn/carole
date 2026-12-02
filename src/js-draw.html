@@ -286,14 +286,16 @@ function drawVentesTables(byArt, sortedArts, list) {
     const safeArt = String(x.article).replace(/'/g, "\\'");
     return `
       <tr>
-        <td class="text-nowrap"><small>${x.date}</small></td>
-        <td>${x.evenement}</td>
+        <td>
+          <div class="fw-semibold">${x.evenement}</div>
+          <small class="text-muted text-nowrap">${x.date}</small>
+        </td>
         <td>${x.article} <span title="${x.paiement || 'Comptant'}">${iconPay}</span></td>
-        <td class="text-nowrap">${x.prix}&nbsp;$</td>
-        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="undoV('${x.date}', '${safeEvt}', '${safeArt}')">🗑️</button></td>
+        <td class="text-end text-nowrap fw-bold">${x.prix}&nbsp;$</td>
+        <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="undoV('${x.date}', '${safeEvt}', '${safeArt}')">🗑️</button></td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="5" class="text-muted">Aucune vente</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="text-muted">Aucune vente</td></tr>';
 }
 
 // ----------------------------------------------------------------------------------------------------

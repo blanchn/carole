@@ -1,49 +1,61 @@
 <!-- SECTION INVENTAIRE -->
+
 <div id="i" class="sec d-none">
-  <div class="card shadow-sm mb-3">
-    <div class="card-body">
-      <div class="row g-2">
-        <div class="col-12 col-sm-4"><input id="aNom" class="form-control" placeholder="Nom de l'article"></div>
-        <div class="col-12 col-sm-3"><select id="aCat" class="form-select"></select></div>
-        <div class="col-6 col-sm-2"><input id="aQte" type="number" class="form-control" placeholder="Qté"></div>
-        <div class="col-6 col-sm-1"><input id="aPrx" type="number" class="form-control" placeholder="$"></div>
-        <div class="col-12 col-sm-2"><button class="btn btn-brand w-100" onclick="addA()">Ajouter</button></div>
+  <!-- AJOUTER UN ARTICLE (PLIABLE PAR DÉFAUT) -->
+  <div class="card shadow-sm mb-2">
+    <div class="card-body p-2 px-3">
+      <div class="d-flex justify-content-between align-items-center" role="button" data-bs-toggle="collapse" data-bs-target="#colAddArt" aria-expanded="false">
+        <span class="fw-bold brand-color">+ Ajouter un article</span>
+        <span class="text-muted small collapse-arrow">▼</span>
+      </div>
+
+      <div id="colAddArt" class="collapse mt-3 pt-2 border-top">
+        <div class="row g-2">
+          <div class="col-12 col-sm-4"><input id="aNom" class="form-control form-control-sm" placeholder="Nom de l'article"></div>
+          <div class="col-12 col-sm-3"><select id="aCat" class="form-select form-select-sm"></select></div>
+          <div class="col-6 col-sm-2"><input id="aQte" type="number" class="form-control form-control-sm" placeholder="Qté"></div>
+          <div class="col-6 col-sm-1"><input id="aPrx" type="number" step="0.01" class="form-control form-control-sm" placeholder="$"></div>
+          <div class="col-12 col-sm-2"><button type="button" class="btn btn-sm btn-brand w-100 fw-bold" onclick="addA()">Ajouter</button></div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- STOCK ACTUEL & OUTILS -->
   <div class="card shadow-sm">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <h5 class="brand-color mb-0">Stock actuel</h5>
-        <div class="d-flex align-items-center flex-wrap gap-2">
-          <span class="badge rounded-pill" style="background-color: #8b3a62; font-size: 0.85rem;">
-            <span id="invTotalTypes">0</span> modèles (<span id="invTotalUnits">0</span> en stock)
-          </span>
-          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️
-            Catégories</button>
-          <button class="btn btn-sm btn-outline-dark" onclick="printSheet()">🖨️ Fiche PDF</button>
+    <div class="card-body p-2 p-sm-3">
+      <!-- LIGNE 1 : COMPTEUR & BOUTONS D'ACTION -->
+      <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+        <span class="badge rounded-pill text-nowrap" style="background-color: #8b3a62; font-size: 0.8rem;">
+          <span id="invTotalUnits">0</span> en stock (<span id="invTotalTypes">0</span> produits)
+        </span>
+        <div class="d-flex gap-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 text-nowrap" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️ Catégories</button>
+          <button type="button" class="btn btn-sm btn-outline-dark py-1 px-2 text-nowrap" onclick="printSheet()">🖨️ PDF</button>
         </div>
       </div>
 
-      <div class="input-group mb-2">
+      <!-- LIGNE 2 : FILTRE STOCK BAS & LOUPE PLIABLE -->
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" id="filterLowStock" onchange="draw(D)">
+          <label class="form-check-label small text-muted" for="filterLowStock">Stock bas (≤ 2)</label>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 text-nowrap" onclick="toggleSearchInv()">🔍 Chercher</button>
+      </div>
+
+      <!-- CHAMP DE RECHERCHE MASQUÉ PAR DÉFAUT -->
+      <div id="searchInvBox" class="input-group input-group-sm mb-2 d-none">
         <span class="input-group-text bg-white">🔍</span>
         <input id="searchInv" class="form-control border-start-0" placeholder="Filtrer l'inventaire..." oninput="draw(D)">
-        <button class="btn btn-outline-secondary" onclick="$('searchInv').value=''; draw(D)">✕</button>
+        <button type="button" class="btn btn-outline-secondary" onclick="toggleSearchInv(false)">✕</button>
       </div>
 
-      <div class="form-check form-switch mb-3">
-        <input class="form-check-input" type="checkbox" id="filterLowStock" onchange="draw(D)">
-        <label class="form-check-label small text-muted" for="filterLowStock">Afficher uniquement le stock
-          faible / épuisé (≤ 2)</label>
-      </div>
+      <!-- BOUTONS DE FILTRE PAR CATÉGORIE -->
+      <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-2"></div>
 
-      <!-- BOUTONS DE FILTRE PAR CATÉGORIE (INVENTAIRE) -->
-      <div id="catPillsInv" class="d-flex flex-wrap gap-1 mb-3"></div>
-
-      <!-- LISTE D'INVENTAIRE ADAPTÉE MOBILE -->
+      <!-- LISTE D'INVENTAIRE -->
       <div id="tInv" class="list-group list-group-flush"></div>
-
     </div>
   </div>
 </div>
