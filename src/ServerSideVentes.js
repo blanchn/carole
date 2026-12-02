@@ -1,17 +1,17 @@
-function creerEvenement(pin, nom, date) {
+function creerEvenement(pin, nom, dateStr, fondCaisse) {
   const ss = getContext(pin);
-  getEvtSheet(ss).appendRow([String(nom), String(date)]);
+  getEvtSheet(ss).appendRow([String(nom), String(dateStr), Number(fondCaisse) || 0]);
 }
 
-function modifierDateEvenement(pin, nom, date) {
+function modifierDateEvenement(pin, nom, dateStr, fondCaisse) {
   const ss = getContext(pin);
   const s = getEvtSheet(ss);
-  const d = s.getRange('A2:A200').getValues();
+  const d = s.getRange('A2:C200').getValues();
   for (let i = 0; i < d.length; i++) {
-    const cellNom = d.at(i).at(0);
-    if (!cellNom) break;
-    if (String(cellNom) === String(nom)) {
-      s.getRange(i + 2, 2).setValue(String(date));
+    const r = d.at(i);
+    if (!r.at(0)) break;
+    if (String(r.at(0)) === String(nom)) {
+      s.getRange(i + 2, 2, 1, 2).setValues([[String(dateStr), Number(fondCaisse) || 0]]);
       break;
     }
   }
@@ -67,30 +67,52 @@ function enregistrerVenteLibre(pin, dateStr, evt, description, prix, paiement, i
 
 function annulerVente(pin, dateStr, evt, nomArticle) {
   const ss = getContext(pin);
-  const sVnt = ss.getSheetByName('Ventes');
-  const sInv = ss.getSheetByName('Inventaire');
-  const tz = ss.getSpreadsheetTimeZone();
+  const sV = ss.getSheetByName('Ventes');
+  const dV = sV.getRange('A2:D5000').getValues();
+  let deleted = false;
 
-  const v = sVnt.getRange('A2:C1000').getValues();
-  for (let i = v.length - 1; i >= 0; i--) {
-    const r = v.at(i);
+  for (let i = dV.length - 1; i >= 0; i--) {
+    const r = dV.at(i);
     if (!r.at(0)) continue;
-    const dCell = r.at(0) instanceof Date ? Utilities.formatDate(r.at(0), tz, 'yyyy-MM-dd HH:mm') : String(r.at(0));
-    if (dCell === dateStr && String(r.at(1)) === evt && String(r.at(2)) === nomArticle) {
-      sVnt.deleteRow(i + 2);
+    const dCell = r.at(0) instanceof Date
+      ? Utilities.formatDate(r.at(0), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
+      : String(r.at(0)).slice(0, 16);
+
+    if (dCell === String(dateStr).slice(0, 16) && String(r.at(1)) === String(evt) && String(r.at(2)) === String(nomArticle)) {
+      sV.deleteRow(i + 2);
+      deleted = true;
       break;
     }
   }
 
-  const d = sInv.getRange('B2:C500').getValues();
-  for (let i = 0; i < d.length; i++) {
-    const r = d.at(i);
-    if (!r.at(0)) break;
-    if (String(r.at(0)) === String(nomArticle)) {
-      sInv.getRange(i + 2, 3).setValue(Number(r.at(1)) + 1);
-      break;
-    }
+  if (!deleted) return;
+
+  // Remettre en stock (1 article simple OU plusieurs articles si "Lot : ...")
+  const itemsToRestore = [];
+  const strArt = String(nomArticle || '');
+  if (strArt.startsWith('Lot : ')) {
+    strArt.slice(6).split(', ').forEach(part => {
+      const m = part.match(/^(\d+)x\s+(.+)$/);
+      if (m) itemsToRestore.push({ qte: Number(m[1]), nom: m[2].trim() });
+    });
+  } else {
+    itemsToRestore.push({ qte: 1, nom: strArt });
   }
+
+  const sInv = ss.getSheetByName('Inventaire');
+  const dInv = sInv.getRange('A2:C500').getValues();
+  itemsToRestore.forEach(item => {
+    for (let i = 0; i < dInv.length; i++) {
+      const r = dInv.at(i);
+      if (!r.at(0)) break;
+      if (String(r.at(1)).trim() === item.nom) {
+        const newQte = (Number(r.at(2)) || 0) + item.qte;
+        sInv.getRange(i + 2, 3).setValue(newQte);
+        dInv.at(i)[2] = newQte;
+        break;
+      }
+    }
+  });
 }
 
 function basculerPaiementVente(pin, dateStr, evt, nomArticle, nouveauMode) {

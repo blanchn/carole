@@ -46,3 +46,17 @@ function supprimerArticle(pin, id) {
     }
   }
 }
+
+function modifierDateEvenement(pin, nom, dateStr, fondCaisse) {
+  const ss = getContext(pin);
+  const s = getEvtSheet(ss);
+  const d = s.getRange('A2:C200').getValues();
+  for (let i = 0; i < d.length; i++) {
+    const r = d.at(i);
+    if (!r.at(0)) break;
+    if (String(r.at(0)) === String(nom)) {
+      s.getRange(i + 2, 2, 1, 2).setValues([[String(dateStr), Number(fondCaisse) || 0]]);
+      break;
+    }
+  }
+}

@@ -10,14 +10,23 @@
         <button type="button" class="btn btn-sm btn-brand px-2 text-nowrap flex-shrink-0" data-bs-toggle="modal" data-bs-target="#modalNewEvt">+ Nouveau</button>
       </div>
 
-      <!-- TIROIR OPTIONNEL POUR MODIFIER LA DATE -->
+      <!-- TIROIR OPTIONNEL POUR DATE & FOND DE CAISSE -->
       <div id="evtDateBox" class="collapse mt-2 pt-2 border-top">
-        <div class="d-flex align-items-center gap-2">
-          <small class="text-muted text-nowrap">Date :</small>
-          <input type="date" id="eDate" class="form-control form-control-sm">
-          <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" onclick="upD()">Enregistrer</button>
+        <div class="row g-1 align-items-center">
+          <div class="col-6">
+            <label class="form-label small text-muted mb-0">Date</label>
+            <input type="date" id="eDate" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-muted mb-0">💵 Fond de caisse ($)</label>
+            <input type="number" step="0.01" id="eFond" class="form-control form-control-sm" placeholder="0">
+          </div>
+          <div class="col-12 mt-1">
+            <button type="button" class="btn btn-sm btn-brand w-100" onclick="upD()">Enregistrer les paramètres</button>
+          </div>
         </div>
       </div>
+
     </div>
   </div>
 
@@ -98,6 +107,7 @@
           <div class="kpi-box h-100 d-flex flex-column justify-content-center px-1" style="background:#f1f8f4;">
             <span class="text-nowrap">💵 Caisse</span>
             <b id="mCash" class="text-success text-nowrap">0 $</b>
+            <small id="mCashSub" class="text-muted d-none" style="font-size: 0.68rem; line-height: 1.1;"></small>
           </div>
         </div>
         <div class="col-4">

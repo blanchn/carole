@@ -158,13 +158,24 @@ function drawMarcheGrid(invTrie) {
 
 function drawM() {
   const list = (D.ventes || []).filter(x => x.evenement === $('sEvt').value);
+  const evtObj = (D.evenements || []).find(x => x.nom === $('sEvt').value);
+  const fond = evtObj ? (Number(evtObj.fondCaisse) || 0) : 0;
 
   const tot = list.reduce((s, x) => s + (Number(x.prix) || 0), 0);
-  const cash = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
+  const cashVentes = list.filter(x => x.paiement !== 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
   const interac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
+  const totalEnBoite = cashVentes + fond;
 
   if ($('mTot')) $('mTot').innerText = tot + ' $';
-  if ($('mCash')) $('mCash').innerText = cash + ' $';
+  if ($('mCash')) $('mCash').innerText = totalEnBoite + ' $';
+  if ($('mCashSub')) {
+    if (fond > 0) {
+      $('mCashSub').innerText = `${cashVentes}$ + ${fond}$ fond`;
+      $('mCashSub').classList.remove('d-none');
+    } else {
+      $('mCashSub').classList.add('d-none');
+    }
+  }
   if ($('mInterac')) $('mInterac').innerText = interac + ' $';
 
   $('tMarcheVentes').innerHTML = [...list].reverse().map(x => {

@@ -19,29 +19,57 @@ function go(id, b) {
 
 function syncD() {
   const e = (D.evenements || []).find(x => x.nom === $('sEvt').value);
-  $('eDate').value = e ? e.date : '';
+  if (e) {
+    $('eDate').value = e.date;
+    if ($('eFond')) $('eFond').value = e.fondCaisse || '';
+  }
 }
 
 function addE() {
-  const n = $('nEvt').value.trim(), d = $('nDate').value || today();
+  const n = $('nEvt').value.trim();
+  const d = $('nDate').value || today();
+  const fond = $('nFond') ? (Number($('nFond').value) || 0) : 0;
   if (!n) return;
-  $('nEvt').value = ''; $('nDate').value = today();
+
+  $('nEvt').value = '';
+  $('nDate').value = today();
+  if ($('nFond')) $('nFond').value = '';
   if (modalNewEvtObj) modalNewEvtObj.hide();
 
-  D.evenements.push({ nom: n, date: d });
+  D.evenements.push({ nom: n, date: d, fondCaisse: fond });
   draw(D);
-  $('sEvt').value = n; $('fEvt').value = n;
-  syncD(); drawM(); drawV();
-  bgSave('creerEvenement', n, d);
+  $('sEvt').value = n;
+  $('fEvt').value = n;
+  syncD();
+  drawM();
+  drawV();
+
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  bgSave('creerEvenement', n, d, fond);
 }
 
 function upD() {
-  const n = $('sEvt').value, d = $('eDate').value;
+  const n = $('sEvt').value;
+  const d = $('eDate').value;
+  const fond = $('eFond') ? (Number($('eFond').value) || 0) : 0;
   if (!n || !d) return;
+
   const evt = D.evenements.find(x => x.nom === n);
-  if (evt) evt.date = d;
+  if (evt) {
+    evt.date = d;
+    evt.fondCaisse = fond;
+  }
   draw(D);
-  bgSave('modifierDateEvenement', n, d);
+
+  // Referme proprement le tiroir après l'enregistrement
+  const box = $('evtDateBox');
+  if (box && typeof bootstrap !== 'undefined') {
+    const inst = bootstrap.Collapse.getInstance(box);
+    if (inst) inst.hide();
+  }
+
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  bgSave('modifierDateEvenement', n, d, fond);
 }
 
 // ----------------------------------------------------------------------------------------------------
@@ -324,19 +352,43 @@ function addVenteLibre() {
     .enregistrerVenteLibre(APP_PIN, dStr, evt, desc, prix, paiement, itemsToSend);
 }
 
-function undoV(dateStr, evt, art) {
-  if (getQueue().length > 0) {
-    alert('Veuillez attendre la synchronisation des ventes en attente avant d’annuler une vente.');
-    return;
-  }
-  askConfirm('Annuler la vente', `Annuler la vente de "${art}" et remettre 1 unité en stock ?`, () => {
-    const idx = D.ventes.findIndex(x => x.date === dateStr && x.evenement === evt && x.article === art);
-    if (idx !== -1) D.ventes.splice(idx, 1);
-    const item = D.inventaire.find(x => x.nom === art);
-    if (item) item.qte += 1;
-    draw(D);
-    bgSave('annulerVente', dateStr, evt, art);
-  });
+function undoV(dateStr, evt, nomArticle) {
+  askConfirm(
+    'Annuler cette vente ?',
+    `Supprimer « ${nomArticle} » (${evt}) et remettre en stock ?`,
+    () => {
+      const idx = [...(D.ventes || [])].reverse().findIndex(x =>
+        String(x.date).slice(0, 16) === String(dateStr).slice(0, 16) &&
+        String(x.evenement) === String(evt) &&
+        String(x.article) === String(nomArticle)
+      );
+      if (idx === -1) return;
+
+      const realIdx = D.ventes.length - 1 - idx;
+      D.ventes.splice(realIdx, 1);
+
+      // Remise en stock immédiate (article simple ou lot)
+      const strArt = String(nomArticle || '');
+      if (strArt.startsWith('Lot : ')) {
+        strArt.slice(6).split(', ').forEach(part => {
+          const m = part.match(/^(\d+)x\s+(.+)$/);
+          if (m) {
+            const qte = Number(m[1]);
+            const nom = m[2].trim();
+            const art = (D.inventaire || []).find(a => String(a.nom).trim() === nom);
+            if (art) art.qte = (Number(art.qte) || 0) + qte;
+          }
+        });
+      } else {
+        const art = (D.inventaire || []).find(a => String(a.nom).trim() === strArt);
+        if (art) art.qte = (Number(art.qte) || 0) + 1;
+      }
+
+      draw(D);
+      localStorage.setItem(getCacheKey(), JSON.stringify(D));
+      bgSave('annulerVente', dateStr, evt, nomArticle);
+    }
+  );
 }
 
 function toggleSearchMarche(forceState) {

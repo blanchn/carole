@@ -84,7 +84,7 @@ function getData(pin) {
   const tz = ss.getSpreadsheetTimeZone();
 
   const inv = ss.getSheetByName('Inventaire').getRange('A2:E500').getValues();
-  const evt = getEvtSheet(ss).getRange('A2:B200').getValues();
+  const evt = getEvtSheet(ss).getRange('A2:C200').getValues();
   const vnt = ss.getSheetByName('Ventes').getRange('A2:E1000').getValues();
   const catSheet = getCatSheet(ss);
   const catRaw = catSheet ? catSheet.getRange('A2:A100').getValues() : [];
@@ -117,7 +117,8 @@ function getData(pin) {
     if (!r.at(0)) break;
     evenements.push({
       nom: String(r.at(0)),
-      date: r.at(1) instanceof Date ? Utilities.formatDate(r.at(1), tz, 'yyyy-MM-dd') : String(r.at(1) || '')
+      date: r.at(1) instanceof Date ? Utilities.formatDate(r.at(1), tz, 'yyyy-MM-dd') : String(r.at(1) || ''),
+      fondCaisse: Number(r.at(2)) || 0
     });
   }
 
