@@ -617,11 +617,12 @@ function printSheet() {
     `;
   }).join('') || '<tr><td colspan="4">Aucun article en stock</td></tr>';
 
-  const win = window.open('', '_blank');
-  win.document.write(`
+  const sheetHtml = `
     <!DOCTYPE html>
-    <html>
+    <html lang="fr">
     <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Fiche de ventes - ${titre}</title>
       <style>
         body { font-family: Arial, sans-serif; color: #222; margin: 20px; }
@@ -659,8 +660,11 @@ function printSheet() {
       <script>window.onload = () => { window.print(); };<\/script>
     </body>
     </html>
-  `);
-  win.document.close();
+  `;
+
+  const blob = new Blob([sheetHtml], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  window.open(blobUrl, '_blank');
 }
 
 function openDoc() {
@@ -683,13 +687,12 @@ function openDoc() {
   const canvas = tmpDiv.querySelector('canvas');
   const qrDataUrl = canvas ? canvas.toDataURL('image/png') : '';
 
-  const win = window.open('', '_blank');
-  win.document.write(`
+  const docHtml = `
     <!DOCTYPE html>
     <html lang="fr">
     <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Aide & Installation - ${titre}</title>
       <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #222; max-width: 720px; margin: 20px auto; padding: 0 15px; line-height: 1.5; background: #f9f9fb; }
@@ -765,8 +768,11 @@ function openDoc() {
       </div>
     </body>
     </html>
-  `);
-  win.document.close();
+  `;
+
+  const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  window.open(blobUrl, '_blank');
 }
 
 // ----------------------------------------------------------------------------------------------------

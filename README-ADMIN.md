@@ -17,10 +17,10 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 | Cellule | Colonne A (`Paramètre`) | Colonne B (`Valeur`) | Rôle |
 | :--- | :--- | :--- | :--- |
 | **Ligne 1** | `Paramètre` | `Valeur` | En-tête |
-| **Ligne 2** | `Titre` | `🧵 Création Couture de Carole` | **Lue par l'app (`B2`)** : titre affiché dans l'en-tête, l'onglet et le PDF |
+| **Ligne 2** | `Titre` | `🧶 Les tricots de Nathalie` | **Lue par l'app (`B2`)** : titre affiché dans l'en-tête, l'onglet et le PDF *(l'emoji au début est automatiquement masqué dans l'en-tête si une icône Canva `&icon=` est fournie)* |
 | **Ligne 3** | `Taxes incluses` | `NON` *(ou `OUI`)* | **Lue/Modifiée par l'app (`B3`)** : active la ventilation TPS/TVQ dans l'export CSV |
-| **Ligne 4** | `Clé d'accès (PIN)` | `carole_9f8a7b6c5d4e3f2a1b0c` | *Mémo privé* (ignorée par le code) |
-| **Ligne 5** | `Lien complet` | `https://...github.io/.../carole/?pin=...` | *Mémo privé* (ignorée par le code) |
+| **Ligne 4** | `Clé d'accès (PIN)` | `nathalie_9f8a7b6c5d4e3f2a1b0c` | *Mémo privé* (ignorée par le code) |
+| **Ligne 5** | `Lien complet` | `https://...github.io/.../nathalie/?pin=...` | *Mémo privé* (ignorée par le code) |
 
 ---
 
@@ -45,13 +45,13 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 
 ### Étape 3 : Créer le sous-dossier d'icônes sur GitHub (`docs/`)
 1. Dans **Canva**, créez un visuel carré de **`512 × 512 px`** (fond plein, sans transparence) et exportez deux fichiers PNG :
-   * **`icon-512.png`** (`512 × 512 px`)
+   * **`icon-512.png`** (`512 × 512 px`) — utilisée pour l'icône d'application et affichée automatiquement dans l'en-tête de l'app
    * **`icon-192.png`** (`192 × 192 px`)
-2. Dans VS Code, dupliquez un dossier existant (ex: `docs/carole/`) et renommez-le avec l'identifiant court du vendeur (ex: `docs/sophie/`).
+2. Dans VS Code, dupliquez un dossier existant (ex: `docs/nathalie/`) et renommez-le avec l'identifiant court du vendeur (ex: `docs/sophie/`).
 3. Remplacez `icon-192.png` et `icon-512.png` dans `docs/sophie/` par les deux images Canva.
 4. Mettez à jour le nom de l'atelier dans :
    * `docs/sophie/manifest.json` (`"name"` et `"short_name"`)
-   * `docs/sophie/index.html` (`<title>` et `apple-mobile-web-app-title`)
+   * `docs/sophie/index.html` (`<title>` et `apple-mobile-web-app-title` — vérifiez que le script transmet bien `pin`, `parentUrl` et `icon`)
 5. Publiez sur GitHub :
    ```bash
    git add docs/sophie
@@ -62,7 +62,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 ### Étape 4 : Tester et remettre le Code QR au vendeur
 1. Ouvrez l'URL complète du vendeur dans votre navigateur :
    `https://VOTRE_NOM.github.io/VOTRE_DEPOT/sophie/?pin=sophie_8a4b2c9d1e7f3a6b5c0d`
-2. Vérifiez que son titre, ses catégories et son inventaire s'affichent correctement.
+2. Vérifiez que son icône Canva, son titre, ses catégories et son inventaire s'affichent correctement.
 3. Cliquez sur l'**icône d'aide** en haut à droite de l'application : la fenêtre génère automatiquement son **code QR personnalisé** et son lien direct prêt à installer sur cellulaire.
 
 ---
@@ -88,7 +88,7 @@ Dans **Google Apps Script > Paramètres du projet (⚙️) > Propriétés du scr
 >
 > **2. Personnaliser ton atelier :**
 > Dans le fichier qui vient de s’ouvrir, clique sur l’onglet **Configuration** tout en bas :
-> * En **B2**, remplace *« Mon Atelier »* par le nom de ton entreprise (tu peux mettre un emoji devant, ex : *🕯️ Les Bougies de Sophie*).
+> * En **B2**, remplace *« Mon Atelier »* par le nom de ton entreprise (ex : *🕯️ Les Bougies de Sophie*).
 > * En **B3**, indique **OUI** si tes prix incluent les taxes (TPS/TVQ) ou **NON** sinon (tu pourras aussi changer ce réglage directement dans l’application).
 >
 > **3. Connecter ton fichier à l’application :**
