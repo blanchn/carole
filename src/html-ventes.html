@@ -1,5 +1,6 @@
 <!-- SECTION VENTES -->
 <div id="v" class="sec d-none">
+
   <!-- FILTRES & INDICATEURS CLÉS COMPACTS -->
   <div class="card shadow-sm mb-2">
     <div class="card-body p-2 p-sm-3">
@@ -8,7 +9,7 @@
           <select id="fYear" class="form-select form-select-sm" onchange="drawV()" title="Année"></select>
         </div>
         <div class="col-8">
-          <select id="fEvt" class="form-select form-select-sm" onchange="drawV()" title="Événement"></select>
+          <select id="fEvt" class="form-select form-select-sm" onchange="selectEvt(this.value, 'v')" title="Événement"></select>
         </div>
       </div>
 
@@ -47,6 +48,22 @@
           </div>
         </div>
       </div>
+
+      <div class="row g-1 text-center mt-1">
+        <div class="col-6">
+          <div class="kpi-box py-1 px-2 d-flex justify-content-between align-items-center" style="background:#fdf3f2;">
+            <span class="small text-nowrap">🧾 Dépenses</span>
+            <b id="kDep" class="text-danger text-nowrap">0 $</b>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="kpi-box py-1 px-2 d-flex justify-content-between align-items-center" style="background:#eef7f0;">
+            <span class="small text-nowrap">✨ Profit net</span>
+            <b id="kProfit" class="text-success text-nowrap">0 $</b>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -73,7 +90,15 @@
       <div id="colByEvt" class="collapse mt-2 pt-2 border-top">
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0 small">
-            <thead class="table-light"><tr><th>Événement</th><th class="text-center">Vendus</th><th class="text-end">Total</th></tr></thead>
+            <thead class="table-light">
+              <tr>
+                <th>Événement</th>
+                <th class="text-center">Qté</th>
+                <th class="text-end">Ventes</th>
+                <th class="text-end">Dép.</th>
+                <th class="text-end">Profit</th>
+              </tr>
+            </thead>
             <tbody id="tByEvt"></tbody>
           </table>
         </div>

@@ -39,6 +39,15 @@ function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
 
+function getDepSheet(ss) {
+  let s = ss.getSheetByName('Dépenses');
+  if (!s) {
+    s = ss.insertSheet('Dépenses');
+    s.appendRow(['Date', 'Événement', 'Description', 'Montant']);
+  }
+  return s;
+}
+
 function getEvtSheet(ss) {
   return ss.getSheetByName('Événements') || ss.getSheetByName('Evenements');
 }
@@ -86,6 +95,7 @@ function getData(pin) {
   const inv = ss.getSheetByName('Inventaire').getRange('A2:E500').getValues();
   const evt = getEvtSheet(ss).getRange('A2:C200').getValues();
   const vnt = ss.getSheetByName('Ventes').getRange('A2:E1000').getValues();
+  const dep = getDepSheet(ss).getRange('A2:D1000').getValues();
   const catSheet = getCatSheet(ss);
   const catRaw = catSheet ? catSheet.getRange('A2:A100').getValues() : [];
 
@@ -136,5 +146,17 @@ function getData(pin) {
     });
   }
 
-  return { inventaire, evenements, ventes, categories, titre, taxesIncluses, appUrl, perf: Date.now() - t0 };
+  const depenses = [];
+  for (let i = 0; i < dep.length; i++) {
+    const r = dep.at(i);
+    if (!r.at(0)) break;
+    depenses.push({
+      date: r.at(0) instanceof Date ? Utilities.formatDate(r.at(0), tz, 'yyyy-MM-dd HH:mm') : String(r.at(0) || ''),
+      evenement: String(r.at(1) || ''),
+      description: String(r.at(2) || ''),
+      montant: Number(r.at(3)) || 0
+    });
+  }
+
+  return { inventaire, evenements, ventes, depenses, categories, titre, taxesIncluses, appUrl, perf: Date.now() - t0 };
 }

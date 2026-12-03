@@ -6,13 +6,14 @@ Ce guide décrit la procédure complète pour intégrer un nouveau vendeur dans 
 
 ## 1. Structure du Google Sheet d'un vendeur
 
-Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre modèle via un lien `.../copy` et partagé avec votre adresse Gmail en mode **Éditeur**). Le classeur doit contenir les **5 onglets suivants** :
+Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre modèle via un lien `.../copy` et partagé avec votre adresse Gmail en mode **Éditeur**). Le classeur utilise les **6 onglets suivants** *(l'onglet `Dépenses` est créé automatiquement par l'application s'il est absent)* :
 
 1. **`Inventaire`** : `ID` | `Nom` | `Quantité` | `Prix` | `Catégorie`
 2. **`Ventes`** : `Date` | `Événement` | `Article` | `Prix` | `Paiement`
-3. **`Événements`** : `Nom` | `Date`
-4. **`Catégories`** : `Catégorie`
-5. **`Configuration`** :
+3. **`Événements`** : `Nom` | `Date` | `Fond de caisse`
+4. **`Dépenses`** *(créé automatiquement)* : `Date` | `Événement` | `Description` | `Montant`
+5. **`Catégories`** : `Catégorie`
+6. **`Configuration`** :
 
 | Cellule | Colonne A (`Paramètre`) | Colonne B (`Valeur`) | Rôle |
 | :--- | :--- | :--- | :--- |
@@ -20,7 +21,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 | **Ligne 2** | `Titre` | `🧶 Les tricots de Nathalie` | **Lue par l'app (`B2`)** : titre affiché dans l'en-tête, l'onglet et le PDF *(l'emoji au début est automatiquement masqué dans l'en-tête si une icône Canva `&icon=` est fournie)* |
 | **Ligne 3** | `Taxes incluses` | `NON` *(ou `OUI`)* | **Lue/Modifiée par l'app (`B3`)** : active la ventilation TPS/TVQ dans l'export CSV |
 | **Ligne 4** | `Clé d'accès (PIN)` | `nathalie_9f8a7b6c5d4e3f2a1b0c` | *Mémo privé* (ignorée par le code) |
-| **Ligne 5** | `Lien complet` | `https://...github.io/.../nathalie/?pin=...` | *Mémo privé* (ignorée par le code) |
+| **Ligne 5** | `Lien complet` | `https://...github.io/.../nathalie/?pin=...` | **Lue par l'app (`B5`)** : URL de secours utilisée pour générer le code QR si l'application est ouverte directement via Google Apps Script |
 
 ---
 

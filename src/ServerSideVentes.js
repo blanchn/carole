@@ -133,3 +133,26 @@ function basculerPaiementVente(pin, dateStr, evt, nomArticle, nouveauMode) {
     }
   }
 }
+
+function ajouterDepense(pin, dateStr, evt, description, montant) {
+  const ss = getContext(pin);
+  getDepSheet(ss).appendRow([String(dateStr), String(evt), String(description), Number(montant) || 0]);
+}
+
+function supprimerDepense(pin, dateStr, evt, description) {
+  const ss = getContext(pin);
+  const sD = getDepSheet(ss);
+  const d = sD.getRange('A2:D1000').getValues();
+  for (let i = d.length - 1; i >= 0; i--) {
+    const r = d.at(i);
+    if (!r.at(0)) continue;
+    const dCell = r.at(0) instanceof Date
+      ? Utilities.formatDate(r.at(0), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
+      : String(r.at(0)).slice(0, 16);
+
+    if (dCell === String(dateStr).slice(0, 16) && String(r.at(1)) === String(evt) && String(r.at(2)) === String(description)) {
+      sD.deleteRow(i + 2);
+      break;
+    }
+  }
+}

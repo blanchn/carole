@@ -72,6 +72,23 @@ function upD() {
   bgSave('modifierDateEvenement', n, d, fond);
 }
 
+function selectEvt(val, source) {
+  if (source === 'm') {
+    if ($('fEvt')) $('fEvt').value = val;
+    syncD();
+    drawM();
+    drawV();
+  } else if (source === 'v') {
+    // Si un vrai marché est choisi dans Ventes (pas ALL ni Vente ponctuelle), on synchronise aussi Marché
+    if (val !== 'ALL' && val !== 'Vente ponctuelle' && $('sEvt')) {
+      $('sEvt').value = val;
+      syncD();
+      drawM();
+    }
+    drawV();
+  }
+}
+
 // ----------------------------------------------------------------------------------------------------
 // MARCHÉ & VENTES (Ventes rapides, Ventes libres / Lots & Annulations)
 // ----------------------------------------------------------------------------------------------------
@@ -439,6 +456,42 @@ function togglePay(dateStr, evt, nomArticle) {
   bgSave('basculerPaiementVente', dateStr, evt, nomArticle, nouveauMode);
 }
 
+function addDep() {
+  const desc = $('depDesc').value.trim();
+  const montant = Number($('depMontant').value);
+  const evt = $('sEvt').value;
+  if (!desc || isNaN(montant) || montant <= 0) return;
+
+  const dStr = nowStr();
+  if (!Array.isArray(D.depenses)) D.depenses = [];
+  D.depenses.push({ date: dStr, evenement: evt, description: desc, montant });
+
+  $('depDesc').value = '';
+  $('depMontant').value = '';
+  draw(D);
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  bgSave('ajouterDepense', dStr, evt, desc, montant);
+}
+
+function delDep(dateStr, evt, description) {
+  askConfirm(
+    'Supprimer cette dépense ?',
+    `Retirer « ${description} » (${evt}) ?`,
+    () => {
+      const idx = [...(D.depenses || [])].reverse().findIndex(x =>
+        String(x.date).slice(0, 16) === String(dateStr).slice(0, 16) &&
+        String(x.evenement) === String(evt) &&
+        String(x.description) === String(description)
+      );
+      if (idx === -1) return;
+      D.depenses.splice(D.depenses.length - 1 - idx, 1);
+      draw(D);
+      localStorage.setItem(getCacheKey(), JSON.stringify(D));
+      bgSave('supprimerDepense', dateStr, evt, description);
+    }
+  );
+}
+
 // ----------------------------------------------------------------------------------------------------
 // INVENTAIRE & CATÉGORIES (Ajout, Modification, Ajustement +/-, Suppression & Filtres)
 // ----------------------------------------------------------------------------------------------------
@@ -726,10 +779,6 @@ function openDoc() {
     ? rawTitle.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '')
     : rawTitle;
 
-  const base = (typeof PARENT_URL !== 'undefined' && PARENT_URL)
-    ? PARENT_URL
-    : window.location.href.split('?').at(0);
-
   let fullUrl = '';
   if (typeof PARENT_URL !== 'undefined' && PARENT_URL) {
     fullUrl = APP_PIN
@@ -803,10 +852,10 @@ function openDoc() {
       <div class="card">
         <h2>1. 🎄 Onglet Marché (Vendre sur place)</h2>
         <ul>
-          <li><b>Événement :</b> Le marché du jour se sélectionne automatiquement (cliquez sur <b>+ Nouveau</b> pour en créer un ou sur <b>📅</b> pour ajuster sa date).</li>
+          <li><b>Événement & Paramètres (📅) :</b> Le marché du jour se sélectionne automatiquement (cliquez sur <b>+ Nouveau</b> pour en créer un, ou sur <b>📅</b> pour ajuster la date, noter votre <b>fond de caisse</b> ou ajouter vos <b>dépenses</b> de kiosque).</li>
           <li><b>Vente rapide :</b> Choisissez <b>💵 Comptant</b> ou <b>📱 Interac</b>, filtrez par catégorie ou via <b>🔍 Chercher</b>, puis cliquez sur l'article vendu.</li>
           <li><b>🛒 Mode Lot (rabais sur plusieurs articles) :</b> Activez l'interrupteur <b>🛒 Lot</b>, cliquez sur les articles choisis dans la grille, ajustez le prix global et appuyez sur <b>Encaisser</b>.</li>
-          <li><b>Bilan & Annulation :</b> Suivez en direct le <b>Total</b>, l'argent en <b>💵 Caisse</b> et les virements <b>📱 Interac</b>, ou cliquez sur 🗑️ pour annuler une erreur.</li>
+          <li><b>Bilan & Corrections :</b> Suivez en direct le <b>Total</b>, l'argent <b>💵 en Caisse</b> (incluant votre fond de caisse) et les virements <b>📱 Interac</b>. Cliquez sur l'icône <b>💵 / 📱</b> d'une vente pour corriger le mode de paiement ou sur 🗑️ pour annuler et remettre en stock.</li>
           <li><b>Mode sans Wi-Fi :</b> Si le réseau coupe, vos ventes sont sauvegardées sur le téléphone et envoyées automatiquement dès le retour du signal.</li>
         </ul>
       </div>
@@ -814,7 +863,7 @@ function openDoc() {
       <div class="card">
         <h2>2. 📦 Onglet Inventaire (À l'atelier)</h2>
         <ul>
-          <li><b>Gérer le stock :</b> Utilisez <b>−</b> / <b>+</b> pour ajuster les quantités, ✏️ pour modifier un article, ou <b>🏷️ Catégories</b> pour gérer vos rayons.</li>
+          <li><b>Gérer le stock :</b> Ouvrez <b>+ Ajouter un article</b>, utilisez <b>−</b> / <b>+</b> pour ajuster les quantités, ✏️ pour modifier un article, ou <b>🏷️ Catégories</b> pour gérer vos rayons.</li>
           <li><b>Vente hors marché :</b> Cliquez sur <b>💵</b> (Comptant) ou <b>📱</b> (Interac) sur la ligne d'un article pour enregistrer une vente ponctuelle.</li>
           <li><b>🖨️ Fiche PDF :</b> Imprimez votre feuille de pointage papier avec des cases à cocher ☐ correspondant à votre stock.</li>
         </ul>
@@ -823,8 +872,8 @@ function openDoc() {
       <div class="card">
         <h2>3. 📊 Onglet Ventes (Bilan & Comptabilité)</h2>
         <ul>
-          <li>Consultez vos indicateurs financiers, dépliez le <b>🏆 Top 5</b>, le <b>📅 Rendement par événement</b> ou le détail <b>📦 Par article</b>.</li>
-          <li><b>📥 Export CSV :</b> Téléchargez vos ventes pour Excel ou QuickBooks (activez <b>Taxes incluses TPS/TVQ</b> si vous êtes inscrit aux taxes).</li>
+          <li>Consultez vos ventes, vos <b>🧾 Dépenses</b> et votre <b>✨ Profit net</b>, puis dépliez le <b>🏆 Top 5</b>, le <b>📅 Rendement par événement</b> ou le détail <b>📦 Par article</b>.</li>
+          <li><b>📥 CSV :</b> Téléchargez vos ventes pour Excel ou QuickBooks (activez l'interrupteur <b>Taxes</b> si vous êtes inscrit aux taxes TPS/TVQ).</li>
         </ul>
       </div>
     </body>

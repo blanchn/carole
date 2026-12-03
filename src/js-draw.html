@@ -82,7 +82,7 @@ function drawEvents(d) {
   if (first) {
     const t = evs.find(e => e.date === today());
     if (t) $('sEvt').value = t.nom;
-    $('fEvt').value = 'ALL';
+    $('fEvt').value = $('sEvt').value || 'ALL';
     first = 0;
   } else {
     if (evs.some(e => e.nom === pS)) $('sEvt').value = pS;
@@ -197,6 +197,23 @@ function drawM() {
       </tr>
     `;
   }).join('') || '<tr><td colspan="4" class="text-muted py-2">Aucune vente pour cet événement</td></tr>';
+
+  const depList = (D.depenses || []).filter(x => x.evenement === $('sEvt').value);
+  if ($('tMarcheDepenses')) {
+    $('tMarcheDepenses').innerHTML = depList.map(x => {
+      const safeEvt = String(x.evenement).replace(/'/g, "\\'");
+      const safeDesc = String(x.description).replace(/'/g, "\\'");
+      return `
+        <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+          <span>${x.description}</span>
+          <span>
+            <b class="text-danger me-2">−${x.montant} $</b>
+            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="delDep('${x.date}', '${safeEvt}', '${safeDesc}')">✕</button>
+          </span>
+        </div>
+      `;
+    }).join('') || '<div class="text-muted fst-italic">Aucune dépense enregistrée</div>';
+  }
 }
 
 // ----------------------------------------------------------------------------------------------------
@@ -229,14 +246,15 @@ function drawV() {
   });
   const sortedArts = Object.keys(byArt).sort((a, b) => byArt[b].t - byArt[a].t);
 
-  drawVentesKPIs(list);
+  drawVentesKPIs(list, selYear, selEvt);
   drawVentesTop5(byArt, sortedArts);
-  drawVentesByEvt(listYear);
+  drawVentesByEvt(listYear, selYear);
   drawVentesTables(byArt, sortedArts, list);
 }
 
-function drawVentesKPIs(list) {
-  $('kTot').innerText = list.reduce((s, x) => s + (Number(x.prix) || 0), 0) + ' $';
+function drawVentesKPIs(list, selYear, selEvt) {
+  const tot = list.reduce((s, x) => s + (Number(x.prix) || 0), 0);
+  $('kTot').innerText = tot + ' $';
   $('kCnt').innerText = list.length;
 
   const stockVal = (D.inventaire || []).reduce((s, x) => s + ((Number(x.qte) || 0) * (Number(x.prix) || 0)), 0);
@@ -246,6 +264,20 @@ function drawVentesKPIs(list) {
   const totInterac = list.filter(x => x.paiement === 'Interac').reduce((s, x) => s + (Number(x.prix) || 0), 0);
   if ($('kCash')) $('kCash').innerText = totCash + ' $';
   if ($('kInterac')) $('kInterac').innerText = totInterac + ' $';
+
+  const depFiltrees = (D.depenses || []).filter(x => {
+    const matchYr = (selYear === 'ALL' || String(x.date || '').startsWith(selYear));
+    const matchEvt = (selEvt === 'ALL' || x.evenement === selEvt);
+    return matchYr && matchEvt;
+  });
+  const totDep = depFiltrees.reduce((s, x) => s + (Number(x.montant) || 0), 0);
+  const profitNet = tot - totDep;
+
+  if ($('kDep')) $('kDep').innerText = totDep + ' $';
+  if ($('kProfit')) {
+    $('kProfit').innerText = profitNet + ' $';
+    $('kProfit').className = (profitNet >= 0 ? 'text-success' : 'text-danger') + ' text-nowrap';
+  }
 }
 
 function drawVentesTop5(byArt, sortedArts) {
@@ -269,23 +301,42 @@ function drawVentesTop5(byArt, sortedArts) {
   }).join('') || '<div class="text-muted small">Aucune vente pour cette période</div>';
 }
 
-function drawVentesByEvt(listYear) {
+function drawVentesByEvt(listYear, selYear) {
   if (!$('tByEvt')) return;
   const byE = {};
   listYear.forEach(x => {
-    byE[x.evenement] = byE[x.evenement] || { q: 0, t: 0 };
-    byE[x.evenement].q++;
-    byE[x.evenement].t += (Number(x.prix) || 0);
+    const k = x.evenement || 'Autre';
+    byE[k] = byE[k] || { q: 0, t: 0 };
+    byE[k].q++;
+    byE[k].t += (Number(x.prix) || 0);
   });
+
+  // Inclure aussi les événements ayant des dépenses mais aucune vente enregistrée
+  (D.depenses || []).forEach(x => {
+    if (selYear === 'ALL' || String(x.date || '').startsWith(selYear)) {
+      const k = x.evenement || 'Autre';
+      byE[k] = byE[k] || { q: 0, t: 0 };
+    }
+  });
+
   const sortedEvts = Object.keys(byE).sort((a, b) => byE[b].t - byE[a].t);
 
-  $('tByEvt').innerHTML = sortedEvts.map(e => `
-    <tr>
-      <td>${e}</td>
-      <td class="text-center">${byE[e].q}</td>
-      <td class="text-end fw-bold">${byE[e].t} $</td>
-    </tr>
-  `).join('') || '<tr><td colspan="3" class="text-muted">Aucune vente</td></tr>';
+  $('tByEvt').innerHTML = sortedEvts.map(e => {
+    const depEvt = (D.depenses || [])
+      .filter(x => (selYear === 'ALL' || String(x.date || '').startsWith(selYear)) && x.evenement === e)
+      .reduce((s, x) => s + (Number(x.montant) || 0), 0);
+    const profEvt = byE[e].t - depEvt;
+
+    return `
+      <tr>
+        <td>${e}</td>
+        <td class="text-center">${byE[e].q}</td>
+        <td class="text-end text-nowrap">${byE[e].t}&nbsp;$</td>
+        <td class="text-end text-nowrap text-danger">${depEvt > 0 ? '−' + depEvt + '&nbsp;$' : '0&nbsp;$'}</td>
+        <td class="text-end text-nowrap fw-bold ${profEvt >= 0 ? 'text-success' : 'text-danger'}">${profEvt}&nbsp;$</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" class="text-muted">Aucune donnée</td></tr>';
 }
 
 function drawVentesTables(byArt, sortedArts, list) {

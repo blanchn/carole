@@ -1,6 +1,6 @@
 # 🧵 Gestion de Marché Public — Application PWA Multi-Locataire
 
-Application web progressive (PWA) légère et installable sur mobile, conçue pour les artisans, créateurs et exposants en marchés publics ou salons. Elle permet de gérer l'inventaire, d'enregistrer les ventes sur place en un clic (ou en lot avec rabais) et d'analyser le rendement financier, en utilisant **Google Sheets** comme base de données.
+Application web progressive (PWA) légère et installable sur mobile, conçue pour les artisans, créateurs et exposants en marchés publics ou salons. Elle permet de gérer l'inventaire, d'enregistrer les ventes sur place en un clic (ou en lot avec rabais), de suivre le fond de caisse et les dépenses par événement, et d'analyser le rendement financier, en utilisant **Google Sheets** comme base de données.
 
 ---
 
@@ -8,16 +8,16 @@ Application web progressive (PWA) légère et installable sur mobile, conçue po
 
 ### 1. 🎄 Onglet Marché (Point de vente sur place)
 
-* **Sélection automatique de l'événement :** Barre compacte sur une ligne qui détecte automatiquement le marché du jour, permet d'ajuster sa date (`📅`) ou d'en créer un nouveau (`+ Nouveau`).
+* **Sélection automatique & synchronisée de l'événement :** Barre compacte sur une ligne qui détecte automatiquement le marché du jour, synchronise la sélection avec l'onglet *Ventes*, permet de créer un marché (`+ Nouveau`) ou d'ouvrir le tiroir `📅` pour ajuster sa date, son **fond de caisse initial** et ses **dépenses**.
 * **Vente rapide en 1 clic sur grille tactile :** Grille compacte à 3 colonnes sur cellulaire avec sélection du mode de paiement (**💵 Comptant** ou **📱 Interac**), recherche instantanée pliable (`🔍 Chercher`), filtrage par catégorie et masquage automatique des articles épuisés.
 * **🛒 Mode Lot sur la grille :** Interrupteur permettant de composer un panier multi-articles directement depuis les boutons de la grille, avec calcul en temps réel de la **valeur régulière**, du **rabais accordé** et déduction automatique du stock lors de l'encaissement.
-* **Bilan de caisse en direct :** Suivi instantané du **Total**, de l'argent **💵 en Caisse** et des virements **📱 Interac** pour l'événement sélectionné.
-* **Correction & Annulation en 1 clic :** Dans *Ventes du marché*, cliquez directement sur l'icône **💵 / 📱** pour corriger une erreur de mode de paiement sans refaire la vente, ou sur `🗑️` pour annuler et remettre l'article en stock.
+* **Bilan de caisse en direct :** Suivi instantané du **Total** des ventes, de l'argent **💵 en Caisse** (incluant le fond de caisse initial de départ) et des virements **📱 Interac** pour l'événement sélectionné.
+* **Correction & Annulation en 1 clic :** Dans *Ventes du marché*, cliquez directement sur l'icône **💵 / 📱** pour corriger une erreur de mode de paiement sans refaire la vente, ou sur `🗑️` pour annuler et remettre automatiquement en stock tous les articles (y compris les ventes en lot).
 
 ### 2. 📊 Onglet Ventes & Comptabilité
 
-* **Indicateurs clés (KPI) :** Total des ventes, nombre d'articles vendus, valeur totale de l'inventaire restant et répartition **Comptant vs Interac** (vue globale *Tous les événements* par défaut à l'ouverture).
-* **Analyses visuelles pliables :** Sections compactes dépliables d'un clic pour le classement **🏆 Top 5 des meilleurs vendeurs**, le **📅 Rendement par événement** et le détail **📦 Par article**.
+* **Indicateurs clés (KPI) & Profit net :** Total des ventes, nombre d'articles vendus, valeur totale de l'inventaire restant, répartition **Comptant vs Interac**, total des **🧾 Dépenses** et **✨ Profit net** (`Ventes − Dépenses`).
+* **Analyses visuelles pliables :** Sections compactes dépliables d'un clic pour le classement **🏆 Top 5 des meilleurs vendeurs**, le **📅 Rendement par événement** (avec colonnes *Ventes*, *Dép.* et *Profit*) et le détail **📦 Par article**.
 * **Historique complet & Export CSV (TPS/TVQ) :** Tableau ergonomique sur 2 lignes (événement/date + article/lot), correction rapide **💵 / 📱** et téléchargement d'un fichier `.csv` (UTF-8 BOM) compatible avec **QuickBooks, Wave, Sage et Excel** avec interrupteur **Taxes (TPS/TVQ)** synchronisé sur Google Sheets.
 
 ### 3. 📦 Onglet Inventaire
