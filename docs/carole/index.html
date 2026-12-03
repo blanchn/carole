@@ -17,12 +17,45 @@
 </head>
 <body>
   <iframe id="appFrame" allow="clipboard-write"></iframe>
+
+<!-- ÉCRAN DE SECOURS SI OUVERTURE À FROID SANS RÉSEAU -->
+  <div id="offlineBox" style="display:none; position:fixed; inset:0; background:#f9f9fb; font-family:-apple-system,sans-serif; padding:24px; text-align:center; flex-direction:column; justify-content:center; align-items:center; z-index:9999;">
+    <img src="icon-192.png" alt="Logo" style="width:72px; height:72px; border-radius:16px; margin-bottom:16px;">
+    <h2 style="color:#8b3a62; margin:0 0 8px 0; font-size:20px;">Aucune connexion Internet</h2>
+    <p style="color:#555; font-size:14px; max-width:320px; line-height:1.5; margin:0 0 20px 0;">
+      Connectez-vous au Wi-Fi ou aux données cellulaires pour charger votre inventaire, puis gardez l'application ouverte pendant le marché.
+    </p>
+    <button onclick="window.location.reload()" style="background:#8b3a62; color:#fff; border:none; padding:12px 24px; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer;">
+      🔄 Réessayer
+    </button>
+  </div>
+
   <script>
     const baseUrl = "https://script.google.com/macros/s/AKfycbw12VsyyAP5YigIkagxkfs7Blcogs24lu7_X76wKKuQ9BWOLhF6La0eLpWA1B5amqMG/exec";
     const urlParams = new URLSearchParams(window.location.search);
     const pin = urlParams.get('pin') || '';
     const parentUrl = window.location.origin + window.location.pathname;
-    document.getElementById('appFrame').src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}`;
+    const iconUrl = new URL('icon-512.png', parentUrl).href;
+
+    // Enregistrement du Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Détection hors ligne au démarrage à froid
+    if (!navigator.onLine) {
+      document.getElementById('offlineBox').style.display = 'flex';
+    } else {
+      document.getElementById('appFrame').src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}&icon=${encodeURIComponent(iconUrl)}`;
+    }
+
+    // Rechargement automatique dès que le réseau revient
+    window.addEventListener('online', () => {
+      if (document.getElementById('offlineBox').style.display === 'flex') {
+        window.location.reload();
+      }
+    });
   </script>
+
 </body>
 </html>
