@@ -63,7 +63,7 @@ function showBlockedScreen(msg) {
   if ($('appContainer')) $('appContainer').classList.add('d-none');
   if ($('errMsg') && msg) $('errMsg').innerText = msg;
   if ($('errScreen')) $('errScreen').classList.remove('d-none');
-  window.parent.postMessage('APP_READY', '*');
+  window.top.postMessage('APP_READY', '*');
 }
 
 function demanderPin(msg) {
@@ -86,7 +86,7 @@ function chargerDonnees(pinSaisi) {
       if ($('appContainer')) $('appContainer').classList.remove('d-none');
       draw(data);
       showLoad(false);
-      window.parent.postMessage('APP_READY', '*');
+      window.top.postMessage('APP_READY', '*');
       if (typeof flushQueue === 'function') flushQueue();
     })
     .withFailureHandler(err => {
@@ -97,7 +97,7 @@ function chargerDonnees(pinSaisi) {
         if ($('appContainer')) $('appContainer').classList.remove('d-none');
         draw(JSON.parse(cached));
         showLoad(false);
-        window.parent.postMessage('APP_READY', '*');
+        window.top.postMessage('APP_READY', '*');
         if (typeof updateSyncBanner === 'function') updateSyncBanner();
       } else {
         showBlockedScreen(m);

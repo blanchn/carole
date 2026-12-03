@@ -47,9 +47,9 @@
     const splash = document.getElementById('splashBox');
 
     function hideSplash() {
-      if (splash && splash.style.display !== 'none') {
-        splash.style.opacity = '0';
-        setTimeout(() => { splash.style.display = 'none'; }, 250);
+      if (splash) {
+        splash.style.pointerEvents = 'none';
+        splash.style.display = 'none';
       }
     }
 
