@@ -30,6 +30,7 @@ function draw(d) {
   drawM();
   drawV();
   drawCategories(d);
+  drawEmojiGrid(d);
 
   const invTrie = [...(d.inventaire || [])].sort((a, b) =>
     String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' })
@@ -126,6 +127,15 @@ function drawCategories(d) {
       `<button class="btn btn-sm ${activeCatInv === p.id ? 'btn-brand' : 'btn-outline-secondary'}" onclick="setCatInv('${String(p.id).replace(/'/g, "\\'")}')">${p.label}</button>`
     ).join('');
   }
+}
+
+function drawEmojiGrid(d) {
+  const grid = $('catEmojiGrid');
+  if (!grid) return;
+  const emos = d.emoticones || [];
+  grid.innerHTML = emos.map(x =>
+    `<button type="button" class="btn btn-sm border bg-white px-2 py-1" style="font-size:1.1rem;" onclick="pickCatEmoji('${x.e}')" title="${x.k}">${x.e}</button>`
+  ).join('') || '<span class="small text-muted">Aucun favori (ajoutez-en via 😊 Émoticônes)</span>';
 }
 
 // ----------------------------------------------------------------------------------------------------
@@ -372,9 +382,6 @@ function drawVentesTables(byArt, sortedArts, list) {
 // ----------------------------------------------------------------------------------------------------
 
 function drawInventaire(invTrie) {
-  if ($('invTotalTypes')) $('invTotalTypes').innerText = invTrie.length;
-  if ($('invTotalUnits')) $('invTotalUnits').innerText = invTrie.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
-
   const qI = normStr($('searchInv') ? $('searchInv').value : '');
   const onlyLow = $('filterLowStock') && $('filterLowStock').checked;
   const invTab = invTrie.filter(x =>
@@ -382,6 +389,9 @@ function drawInventaire(invTrie) {
     (!onlyLow || x.qte <= 2) &&
     (!qI || normStr(x.nom).includes(qI))
   );
+
+  if ($('invTotalTypes')) $('invTotalTypes').innerText = invTab.length;
+  if ($('invTotalUnits')) $('invTotalUnits').innerText = invTab.reduce((sum, x) => sum + (Number(x.qte) || 0), 0);
 
   $('tInv').innerHTML = invTab.map(x => {
     const qteColor = x.qte === 0 ? 'text-danger' : (x.qte <= 2 ? 'text-warning' : '');

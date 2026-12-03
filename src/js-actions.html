@@ -1,7 +1,12 @@
 <script>
 
 const getPayMode = () => ($('payInterac') && $('payInterac').checked) ? 'Interac' : 'Comptant';
+
 let lotItems = [];
+
+let webEmojiList = null
+// let emojiDeleteMode = false;
+// let showAllEmojis = false;
 
 // ----------------------------------------------------------------------------------------------------
 // NAVIGATION & ÉVÉNEMENTS (Changement d'onglet, Création & Modification de dates)
@@ -372,6 +377,114 @@ function delDep(dateStr, evt, description) {
       bgSave('supprimerDepense', dateStr, evt, description);
     }
   );
+}
+
+// ----------------------------------------------------------------------------------------------------
+// EMOTICÔNES
+// ----------------------------------------------------------------------------------------------------
+
+// 1. Sélection directe dans la modale Catégories
+function pickCatEmoji(emoji) {
+  const inp = $('newCatName');
+  if (!inp) return;
+  const sansEmoji = inp.value.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
+  inp.value = `${emoji} ${sansEmoji}`;
+  inp.focus();
+}
+
+// 2. Modale dédiée à la gestion des favoris (😊 Émoticônes)
+function openEmojiManager() {
+  renderMyFavEmojis();
+  if ($('webEmojiSearch')) $('webEmojiSearch').value = '';
+
+  if (webEmojiList) {
+    renderWebEmojiSearch();
+    return;
+  }
+
+  const localWeb = localStorage.getItem('marche_web_emojis_v4');
+  if (localWeb) {
+    webEmojiList = JSON.parse(localWeb);
+    renderWebEmojiSearch();
+    return;
+  }
+
+  if ($('webEmojiGrid')) $('webEmojiGrid').innerHTML = '<span class="small text-muted">⏳ Chargement du catalogue...</span>';
+  google.script.run
+    .withSuccessHandler(list => {
+      webEmojiList = list || [];
+      try { localStorage.setItem('marche_web_emojis_v4', JSON.stringify(webEmojiList)); } catch (e) {}
+      renderWebEmojiSearch();
+    })
+    .withFailureHandler(err => {
+      if ($('webEmojiGrid')) $('webEmojiGrid').innerHTML = `<span class="small text-danger">Erreur : ${err && err.message ? err.message : 'réseau'}</span>`;
+    })
+    .getCatalogueEmoticones();
+}
+
+function renderMyFavEmojis() {
+  const grid = $('myFavEmojisGrid');
+  if (!grid) return;
+  const list = D.emoticones || [];
+  grid.innerHTML = list.map((x, idx) => `
+    <span class="badge bg-white text-dark border d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size:1.1rem;">
+      ${x.e}
+      <button type="button" class="btn-close" style="font-size:0.6rem;" onclick="event.stopPropagation(); removeFavEmojiByIdx(${idx})" title="Retirer"></button>
+    </span>
+  `).join('') || '<span class="small text-muted">Aucun favori enregistré</span>';
+}
+
+function renderWebEmojiSearch() {
+  const grid = $('webEmojiGrid');
+  if (!grid || !webEmojiList) return;
+  const q = normStr($('webEmojiSearch') ? $('webEmojiSearch').value : '');
+  const filtered = q ? webEmojiList.filter(x => normStr(x.k).includes(q) || x.e.includes(q)) : webEmojiList;
+
+  grid.innerHTML = filtered.slice(0, 100).map(x => {
+    const dejaFav = (D.emoticones || []).some(f => f.e === x.e);
+    const escTitle = String(x.k || '').replace(/"/g, '&quot;');
+    return `<button type="button" class="btn btn-sm border ${dejaFav ? 'bg-light opacity-50' : 'bg-white'} px-2 py-1 web-emo-btn" style="font-size:1.2rem;" data-e="${x.e}" data-k="${escTitle}" title="${escTitle}">${x.e}</button>`;
+  }).join('') || '<span class="small text-muted">Aucun résultat</span>';
+
+  grid.onpointerdown = ev => {
+    const btn = ev.target.closest('.web-emo-btn');
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    addFavEmoji(btn.dataset.e, btn.dataset.k || '');
+  };
+}
+
+function addFavEmoji(emoji, motsCles) {
+  if (!Array.isArray(D.emoticones)) D.emoticones = [];
+  if (D.emoticones.some(x => x.e === emoji)) return;
+  D.emoticones.push({ e: emoji, k: motsCles });
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  renderMyFavEmojis();
+  renderWebEmojiSearch();
+  if (typeof drawEmojiGrid === 'function') drawEmojiGrid(D);
+  bgSave('ajouterEmoticone', emoji, motsCles);
+}
+
+function removeFavEmoji(emoji) {
+  D.emoticones = (D.emoticones || []).filter(x => x.e !== emoji);
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  renderMyFavEmojis();
+  renderWebEmojiSearch();
+  if (typeof drawEmojiGrid === 'function') drawEmojiGrid(D);
+  bgSave('supprimerEmoticone', emoji);
+}
+
+function removeFavEmojiByIdx(idx) {
+  const item = (D.emoticones || [])[idx];
+  if (!item) return;
+  const emoji = item.e;
+  D.emoticones.splice(idx, 1);
+  localStorage.setItem(getCacheKey(), JSON.stringify(D));
+  renderMyFavEmojis();
+  renderWebEmojiSearch();
+  if (typeof drawEmojiGrid === 'function') drawEmojiGrid(D);
+  bgSave('supprimerEmoticone', emoji);
 }
 
 // ----------------------------------------------------------------------------------------------------

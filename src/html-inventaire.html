@@ -29,9 +29,16 @@
         <span class="badge rounded-pill text-nowrap" style="background-color: #8b3a62; font-size: 0.8rem;">
           <span id="invTotalUnits">0</span> en stock (<span id="invTotalTypes">0</span> produits)
         </span>
-        <div class="d-flex gap-1">
-          <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 text-nowrap" data-bs-toggle="modal" data-bs-target="#modalCats">🏷️ Catégories</button>
-          <button type="button" class="btn btn-sm btn-outline-dark py-1 px-2 text-nowrap" onclick="printSheet()">🖨️ PDF</button>
+        <div class="d-flex gap-1 justify-content-end flex-shrink-0">
+          <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" data-bs-toggle="modal" data-bs-target="#modalEmojis" onclick="openEmojiManager()" title="Gérer les émoticônes">
+            😊<span class="d-none d-sm-inline"> Émoticônes</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" data-bs-toggle="modal" data-bs-target="#modalCats" title="Gérer les catégories">
+            🏷️<span class="d-none d-sm-inline"> Catégories</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" onclick="printSheet()" title="Imprimer la fiche PDF">
+            🖨️<span class="d-none d-sm-inline"> Fiche PDF</span>
+          </button>
         </div>
       </div>
 

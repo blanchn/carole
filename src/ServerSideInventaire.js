@@ -60,3 +60,49 @@ function modifierDateEvenement(pin, nom, dateStr, fondCaisse) {
     }
   }
 }
+
+function ajouterEmoticone(pin, emoji, motsCles) {
+  const ss = getContext(pin);
+  getEmojiSheet(ss).appendRow([String(emoji).trim(), String(motsCles || '').trim()]);
+}
+
+function supprimerEmoticone(pin, emoji) {
+  const ss = getContext(pin);
+  const s = getEmojiSheet(ss);
+  const d = s.getRange('A2:A100').getValues();
+  for (let i = 0; i < d.length; i++) {
+    if (!d.at(i).at(0)) break;
+    if (String(d.at(i).at(0)).trim() === String(emoji).trim()) {
+      s.deleteRow(i + 2);
+      break;
+    }
+  }
+}
+
+function getCatalogueEmoticones() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get('unicode_fr_emojis_v4');
+  if (cached) return JSON.parse(cached);
+
+  const url = 'https://cdn.' + 'jsdelivr.net/npm/emojibase-data@15/fr/compact.json';
+  const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) {
+    throw new Error('HTTP ' + resp.getResponseCode());
+  }
+
+  const raw = JSON.parse(resp.getContentText());
+  const list = raw
+    .filter(x => x.unicode && x.label && x.group !== 2)
+    .map(x => ({
+      e: x.unicode,
+      k: [x.label, ...(x.tags || []).slice(0, 3)].join(' ')
+    }));
+
+  try {
+    if (list.length > 0) {
+      cache.put('unicode_fr_emojis_v4', JSON.stringify(list), 21600);
+    }
+  } catch (e) {}
+
+  return list;
+}

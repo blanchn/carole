@@ -4,7 +4,8 @@
 // ÉTAT GLOBAL & VARIABLES PARTAGÉES
 // ----------------------------------------------------------------------------------------------------
 
-let D = { inventaire: [], evenements: [], ventes: [], depenses: [], categories: [] }, first = 1, activeCat = 'ALL', activeCatInv = 'ALL';
+let D = { inventaire: [], evenements: [], ventes: [], depenses: [], categories: [], emoticones: [] }, first = 1, activeCat = 'ALL', activeCatInv = 'ALL';
+
 let modalEditObj, modalConfirmObj, modalNewEvtObj, pendingAction = null;
 
 let APP_PIN = (typeof URL_PIN !== 'undefined' && URL_PIN)

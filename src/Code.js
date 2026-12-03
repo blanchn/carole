@@ -69,6 +69,22 @@ function getConfig(ss) {
   };
 }
 
+function getEmojiSheet(ss) {
+  let s = ss.getSheetByName('Émoticônes');
+  if (!s) {
+    s = ss.insertSheet('Émoticônes');
+    s.appendRow(['Émoticône', 'Mots-clés']);
+    const defaults = [
+      ['🧶', 'tricot laine'], ['🧵', 'couture fil'], ['👜', 'sac pochette'], ['🎀', 'mode cheveux'],
+      ['🕯️', 'bougie cire'], ['🧼', 'savon bain'], ['💍', 'bijou'], ['🪵', 'bois'],
+      ['🏺', 'poterie ceramique'], ['🍯', 'miel gourmet'], ['🍁', 'erable'], ['🍪', 'patisserie'],
+      ['🎁', 'cadeau'], ['🎄', 'noel'], ['✨', 'special']
+    ];
+    s.getRange(2, 1, defaults.length, 2).setValues(defaults);
+  }
+  return s;
+}
+
 function setTaxesIncluses(pin, actif) {
   const ss = getContext(pin);
   let s = ss.getSheetByName('Configuration') || ss.getSheetByName('Config');
@@ -158,5 +174,16 @@ function getData(pin) {
     });
   }
 
-  return { inventaire, evenements, ventes, depenses, categories, titre, taxesIncluses, appUrl, perf: Date.now() - t0 };
+  const emoRaw = getEmojiSheet(ss).getRange('A2:B100').getValues();
+  const emoticones = [];
+  for (let i = 0; i < emoRaw.length; i++) {
+    const r = emoRaw.at(i);
+    if (!r.at(0)) break;
+    emoticones.push({
+      e: String(r.at(0)).trim(),
+      k: String(r.at(1) || '').trim()
+    });
+  }
+
+  return { inventaire, evenements, ventes, depenses, categories, emoticones, titre, taxesIncluses, appUrl, perf: Date.now() - t0 };
 }
