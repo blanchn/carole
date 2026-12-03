@@ -6,11 +6,11 @@ Ce guide décrit la procédure complète pour intégrer un nouveau vendeur dans 
 
 ## 1. Structure du Google Sheet d'un vendeur
 
-Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre modèle via un lien `.../copy` et partagé avec votre adresse Gmail en mode **Éditeur**). Le classeur utilise les **6 onglets suivants** *(l'onglet `Dépenses` est créé automatiquement par l'application s'il est absent)* :
+Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre modèle via un lien `.../copy` et partagé avec votre adresse Gmail en mode **Éditeur**). Le classeur contient les onglets suivants *(l'onglet **`Dépenses`** est aussi créé automatiquement par l'application dès la première ouverture s'il n'existe pas encore)* :
 
 1. **`Inventaire`** : `ID` | `Nom` | `Quantité` | `Prix` | `Catégorie`
 2. **`Ventes`** : `Date` | `Événement` | `Article` | `Prix` | `Paiement`
-3. **`Événements`** : `Nom` | `Date` | `Fond de caisse`
+3. **`Événements`** : `Nom` | `Date` | `Fond de caisse` *(colonne `C` facultative, remplie par l'app)*
 4. **`Dépenses`** *(créé automatiquement)* : `Date` | `Événement` | `Description` | `Montant`
 5. **`Catégories`** : `Catégorie`
 6. **`Configuration`** :
@@ -20,8 +20,8 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 | **Ligne 1** | `Paramètre` | `Valeur` | En-tête |
 | **Ligne 2** | `Titre` | `🧶 Les tricots de Nathalie` | **Lue par l'app (`B2`)** : titre affiché dans l'en-tête, l'onglet et le PDF *(l'emoji au début est automatiquement masqué dans l'en-tête si une icône Canva `&icon=` est fournie)* |
 | **Ligne 3** | `Taxes incluses` | `NON` *(ou `OUI`)* | **Lue/Modifiée par l'app (`B3`)** : active la ventilation TPS/TVQ dans l'export CSV |
-| **Ligne 4** | `Clé d'accès (PIN)` | `nathalie_9f8a7b6c5d4e3f2a1b0c` | *Mémo privé* (ignorée par le code) |
-| **Ligne 5** | `Lien complet` | `https://...github.io/.../nathalie/?pin=...` | **Lue par l'app (`B5`)** : URL de secours utilisée pour générer le code QR si l'application est ouverte directement via Google Apps Script |
+| **Ligne 4** | `Clé d'accès (PIN)` | `nathalie_9f8a7b6c5d4e3f2a1b0c` | *Mémo privé* |
+| **Ligne 5** | `Lien complet` | `https://...` | **URL de secours (`B5`)** : utilisée par le générateur de Code QR si l'application est ouverte directement depuis Google Apps Script |
 
 ---
 
@@ -51,7 +51,7 @@ Chaque vendeur possède son propre fichier Google Sheets (créé depuis votre mo
 1. Dans **Canva**, créez un visuel carré de **`512 × 512 px`** (fond plein, sans transparence) et exportez deux fichiers PNG :
    * **`icon-512.png`** (`512 × 512 px`) — utilisée pour l'icône d'application et affichée automatiquement dans l'en-tête de l'app
    * **`icon-192.png`** (`192 × 192 px`)
-2. Dans VS Code, dupliquez un dossier existant (ex: `docs/nathalie/`) et renommez-le avec l'identifiant court du vendeur (ex: `docs/sophie/`).
+2. Dans VS Code, dupliquez un dossier existant (ex: `docs/nathalie/`) et renommez-le avec l'identifiant court du vendeur (ex: `docs/sophie/`). Assurez-vous qu'il contient bien les 5 fichiers : `index.html`, `manifest.json`, `sw.js`, `icon-192.png` et `icon-512.png`.
 3. Remplacez `icon-192.png` et `icon-512.png` dans `docs/sophie/` par les deux images Canva.
 4. Mettez à jour le nom de l'atelier dans :
    * `docs/sophie/manifest.json` (`"name"` et `"short_name"`)
