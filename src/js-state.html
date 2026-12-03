@@ -30,10 +30,52 @@ const getQueueKey = () => 'marche_queue_' + APP_PIN;
 // COMMUNICATION SERVEUR & MODALES DE CONFIRMATION
 // ----------------------------------------------------------------------------------------------------
 
+function enqueueAction(fnName, args) {
+  const q = JSON.parse(localStorage.getItem(getQueueKey()) || '[]');
+  q.push({ fnName, args });
+  localStorage.setItem(getQueueKey(), JSON.stringify(q));
+  if (typeof updateSyncBanner === 'function') updateSyncBanner();
+}
+
 const bgSave = (fnName, ...args) => {
+  if (!navigator.onLine) {
+    enqueueAction(fnName, args);
+    return;
+  }
   google.script.run
-    .withFailureHandler(err => alert('Erreur : ' + err.message))[fnName](APP_PIN, ...args);
+    .withFailureHandler(err => {
+      const m = (err && err.message) ? err.message : String(err);
+      // Si l'erreur est due à une perte de réseau soudaine, on met en file d'attente sans alerte bloquante
+      if (m.includes('NetworkError') || m.includes('Failed to fetch') || !navigator.onLine) {
+        enqueueAction(fnName, args);
+      } else {
+        alert('Erreur : ' + m);
+      }
+    })[fnName](APP_PIN, ...args);
 };
+
+function flushQueue() {
+  if (!navigator.onLine) return;
+  const q = JSON.parse(localStorage.getItem(getQueueKey()) || '[]');
+  if (!q.length) return;
+
+  const next = q[0];
+  google.script.run
+    .withSuccessHandler(() => {
+      const updated = JSON.parse(localStorage.getItem(getQueueKey()) || '[]');
+      updated.shift();
+      localStorage.setItem(getQueueKey(), JSON.stringify(updated));
+      if (typeof updateSyncBanner === 'function') updateSyncBanner();
+      if (updated.length > 0) flushQueue();
+    })
+    .withFailureHandler(() => {
+      // On réessaiera automatiquement au prochain retour de signal
+    })[next.fnName](APP_PIN, ...next.args);
+}
+
+window.addEventListener('online', () => {
+  flushQueue();
+});
 
 function askConfirm(title, msg, action) {
   $('confirmTitle').innerText = title;
@@ -51,6 +93,7 @@ function askConfirm(title, msg, action) {
 }
 
 function setCat(catId) { activeCat = catId; draw(D); }
+
 function setCatInv(catId) { activeCatInv = catId; draw(D); }
 
 // ----------------------------------------------------------------------------------------------------
