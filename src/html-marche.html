@@ -19,7 +19,7 @@
           </div>
           <div class="col-6">
             <label class="form-label small text-muted mb-0">💵 Fond de caisse ($)</label>
-            <input type="number" step="0.01" id="eFond" class="form-control form-control-sm" placeholder="0">
+            <input type="number" step="1" id="eFond" class="form-control form-control-sm" placeholder="0">
           </div>
           <div class="col-12 mt-1">
             <button type="button" class="btn btn-sm btn-brand w-100" onclick="upD()">Enregistrer les paramètres</button>
@@ -29,7 +29,7 @@
           <label class="form-label small fw-bold brand-color mb-1">🧾 Dépenses du marché (table, stationnement...)</label>
           <div class="input-group input-group-sm mb-1">
             <input id="depDesc" class="form-control" placeholder="Ex: Location table">
-            <input id="depMontant" type="number" step="0.01" class="form-control" style="max-width: 85px;" placeholder="$">
+            <input id="depMontant" type="number" step="1" class="form-control" style="max-width: 85px;" placeholder="$">
             <button type="button" class="btn btn-brand fw-bold" onclick="addDep()">+</button>
           </div>
           <div id="tMarcheDepenses" class="small"></div>
@@ -89,7 +89,7 @@
             </div>
             <div class="input-group input-group-sm">
               <span class="input-group-text fw-bold">Prix du lot</span>
-              <input id="lotCustomPrice" type="number" step="0.01" class="form-control fw-bold text-end" oninput="updateLotDiscount()">
+              <input id="lotCustomPrice" type="number" step="1" class="form-control fw-bold text-end" oninput="updateLotDiscount()">
               <span class="input-group-text fw-bold">$</span>
               <button type="button" class="btn btn-brand fw-bold px-3" onclick="validerLot()">Encaisser</button>
             </div>
