@@ -2,23 +2,29 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Création Couture de Carole</title>
-  <meta name="theme-color" content="#8b3a62">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Couture Carole">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Les tricots de Nathalie</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tricots Nathalie">
   <link rel="apple-touch-icon" href="icon-512.png">
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f9f9fb; }
-    iframe { border: none; width: 100%; height: 100%; display: block; }
+    html, body, iframe { margin: 0; padding: 0; width: 100%; height: 100%; border: none; overflow: hidden; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <iframe id="appFrame" allow="clipboard-write"></iframe>
+  <iframe id="appFrame" src="about:blank"></iframe>
 
-<!-- ÉCRAN DE SECOURS SI OUVERTURE À FROID SANS RÉSEAU -->
+  <!-- ÉCRAN DE CHARGEMENT INSTANTANÉ (SPLASH SCREEN) -->
+  <div id="splashBox" style="position:fixed; inset:0; background:#f9f9fb; font-family:-apple-system,sans-serif; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:9998; transition:opacity 0.25s ease;">
+    <img src="icon-192.png" alt="Logo" style="width:76px; height:76px; border-radius:18px; margin-bottom:16px; box-shadow:0 4px 12px rgba(139,58,98,0.15);">
+    <div style="width:28px; height:28px; border:3px solid #e2d1da; border-top-color:#8b3a62; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+    <p style="color:#8b3a62; font-size:14px; font-weight:600; margin-top:12px;">Chargement de l'atelier...</p>
+  </div>
+
+  <!-- ÉCRAN DE SECOURS SI OUVERTURE À FROID SANS RÉSEAU -->
   <div id="offlineBox" style="display:none; position:fixed; inset:0; background:#f9f9fb; font-family:-apple-system,sans-serif; padding:24px; text-align:center; flex-direction:column; justify-content:center; align-items:center; z-index:9999;">
     <img src="icon-192.png" alt="Logo" style="width:72px; height:72px; border-radius:16px; margin-bottom:16px;">
     <h2 style="color:#8b3a62; margin:0 0 8px 0; font-size:20px;">Aucune connexion Internet</h2>
@@ -37,16 +43,28 @@
     const parentUrl = window.location.origin + window.location.pathname;
     const iconUrl = new URL('icon-512.png', parentUrl).href;
 
+    const frame = document.getElementById('appFrame');
+    const splash = document.getElementById('splashBox');
+
     // Enregistrement du Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    // Masquer le Splash Screen dès que Google Apps Script a répondu
+    frame.onload = () => {
+      if (frame.src !== 'about:blank' && splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => { splash.style.display = 'none'; }, 250);
+      }
+    };
+
     // Détection hors ligne au démarrage à froid
     if (!navigator.onLine) {
+      if (splash) splash.style.display = 'none';
       document.getElementById('offlineBox').style.display = 'flex';
     } else {
-      document.getElementById('appFrame').src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}&icon=${encodeURIComponent(iconUrl)}`;
+      frame.src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}&icon=${encodeURIComponent(iconUrl)}`;
     }
 
     // Rechargement automatique dès que le réseau revient
@@ -56,6 +74,5 @@
       }
     });
   </script>
-
 </body>
 </html>
