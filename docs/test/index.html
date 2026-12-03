@@ -47,11 +47,24 @@
     const splash = document.getElementById('splashBox');
 
     function hideSplash() {
-      if (splash) {
+      if (splash && splash.style.display !== 'none') {
         splash.style.pointerEvents = 'none';
         splash.style.display = 'none';
       }
+      // Force Chrome Android à repeindre immédiatement l'iframe cross-origin
+      if (frame) {
+        frame.style.height = '99.99%';
+        requestAnimationFrame(() => { frame.style.height = '100%'; });
+      }
     }
+
+    // Masquer le Splash Screen uniquement quand l'application signale que ses données sont prêtes
+    window.addEventListener('message', event => {
+      if (event.data === 'APP_READY') hideSplash();
+    });
+
+    // Sécurité étendue à 15 secondes pour les démarrages à froid lents
+    setTimeout(hideSplash, 15000);
 
     // Enregistrement du Service Worker
     if ('serviceWorker' in navigator) {
