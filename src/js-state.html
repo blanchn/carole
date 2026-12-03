@@ -77,7 +77,17 @@ function chargerDonnees(pinSaisi) {
     return;
   }
 
-  showLoad(true);
+  // Affichage instantané si un cache existe déjà sur ce téléphone
+  const cached = localStorage.getItem(getCacheKey());
+  if (cached) {
+    if ($('errScreen')) $('errScreen').classList.add('d-none');
+    if ($('appContainer')) $('appContainer').classList.remove('d-none');
+    draw(JSON.parse(cached));
+    showLoad(false);
+  } else {
+    showLoad(true);
+  }
+
   google.script.run
     .withSuccessHandler(data => {
       localStorage.setItem('marche_app_pin', APP_PIN);
@@ -86,18 +96,18 @@ function chargerDonnees(pinSaisi) {
       if ($('appContainer')) $('appContainer').classList.remove('d-none');
       draw(data);
       showLoad(false);
-      window.top.postMessage('APP_READY', '*');
+
+      // Force le moteur graphique de Chrome Android à repeindre sans toucher l'écran
+      void document.body.offsetHeight;
+      window.scrollTo(0, 1);
+      window.scrollTo(0, 0);
+
       if (typeof flushQueue === 'function') flushQueue();
     })
     .withFailureHandler(err => {
       const m = (err && err.message) ? err.message : String(err);
-      const cached = localStorage.getItem(getCacheKey());
       if (cached && !m.includes('Accès refusé') && !m.includes('suspendu') && !m.includes('invalide')) {
-        if ($('errScreen')) $('errScreen').classList.add('d-none');
-        if ($('appContainer')) $('appContainer').classList.remove('d-none');
-        draw(JSON.parse(cached));
         showLoad(false);
-        window.top.postMessage('APP_READY', '*');
         if (typeof updateSyncBanner === 'function') updateSyncBanner();
       } else {
         showBlockedScreen(m);
