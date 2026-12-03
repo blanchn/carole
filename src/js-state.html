@@ -3,7 +3,8 @@
 // ----------------------------------------------------------------------------------------------------
 // ÉTAT GLOBAL & VARIABLES PARTAGÉES
 // ----------------------------------------------------------------------------------------------------
-let D = { inventaire: [], evenements: [], ventes: [], categories: [] }, first = 1, activeCat = 'ALL', activeCatInv = 'ALL';
+
+let D = { inventaire: [], evenements: [], ventes: [], depenses: [], categories: [] }, first = 1, activeCat = 'ALL', activeCatInv = 'ALL';
 let modalEditObj, modalConfirmObj, modalNewEvtObj, pendingAction = null;
 
 let APP_PIN = (typeof URL_PIN !== 'undefined' && URL_PIN)
@@ -13,6 +14,7 @@ let APP_PIN = (typeof URL_PIN !== 'undefined' && URL_PIN)
 // ----------------------------------------------------------------------------------------------------
 // UTILITAIRES DOM, DATES & ACCÈS RAPIDES
 // ----------------------------------------------------------------------------------------------------
+
 const $ = id => document.getElementById(id);
 const showLoad = show => { const el = $('loader'); if (el) el.classList.toggle('d-none', !show); };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -27,6 +29,7 @@ const getQueueKey = () => 'marche_queue_' + APP_PIN;
 // ----------------------------------------------------------------------------------------------------
 // COMMUNICATION SERVEUR & MODALES DE CONFIRMATION
 // ----------------------------------------------------------------------------------------------------
+
 const bgSave = (fnName, ...args) => {
   google.script.run
     .withFailureHandler(err => alert('Erreur : ' + err.message))[fnName](APP_PIN, ...args);
@@ -53,12 +56,14 @@ function setCatInv(catId) { activeCatInv = catId; draw(D); }
 // ----------------------------------------------------------------------------------------------------
 // AUTHENTIFICATION, CACHE HORS-LIGNE & CHARGEMENT INITIAL
 // ----------------------------------------------------------------------------------------------------
+
 function showBlockedScreen(msg) {
   localStorage.removeItem('marche_app_pin');
   showLoad(false);
   if ($('appContainer')) $('appContainer').classList.add('d-none');
   if ($('errMsg') && msg) $('errMsg').innerText = msg;
   if ($('errScreen')) $('errScreen').classList.remove('d-none');
+  window.parent.postMessage('APP_READY', '*');
 }
 
 function demanderPin(msg) {
@@ -81,6 +86,7 @@ function chargerDonnees(pinSaisi) {
       if ($('appContainer')) $('appContainer').classList.remove('d-none');
       draw(data);
       showLoad(false);
+      window.parent.postMessage('APP_READY', '*');
       if (typeof flushQueue === 'function') flushQueue();
     })
     .withFailureHandler(err => {
@@ -91,6 +97,7 @@ function chargerDonnees(pinSaisi) {
         if ($('appContainer')) $('appContainer').classList.remove('d-none');
         draw(JSON.parse(cached));
         showLoad(false);
+        window.parent.postMessage('APP_READY', '*');
         if (typeof updateSyncBanner === 'function') updateSyncBanner();
       } else {
         showBlockedScreen(m);

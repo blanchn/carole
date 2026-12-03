@@ -46,22 +46,29 @@
     const frame = document.getElementById('appFrame');
     const splash = document.getElementById('splashBox');
 
+    function hideSplash() {
+      if (splash && splash.style.display !== 'none') {
+        splash.style.opacity = '0';
+        setTimeout(() => { splash.style.display = 'none'; }, 250);
+      }
+    }
+
     // Enregistrement du Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Masquer le Splash Screen dès que Google Apps Script a répondu
-    frame.onload = () => {
-      if (frame.src !== 'about:blank' && splash) {
-        splash.style.opacity = '0';
-        setTimeout(() => { splash.style.display = 'none'; }, 250);
-      }
-    };
+    // Masquer le Splash Screen uniquement quand l'application signale que ses données sont prêtes
+    window.addEventListener('message', event => {
+      if (event.data === 'APP_READY') hideSplash();
+    });
+
+    // Sécurité : masquer après 8 secondes maximum
+    setTimeout(hideSplash, 8000);
 
     // Détection hors ligne au démarrage à froid
     if (!navigator.onLine) {
-      if (splash) splash.style.display = 'none';
+      hideSplash();
       document.getElementById('offlineBox').style.display = 'flex';
     } else {
       frame.src = `${baseUrl}?pin=${encodeURIComponent(pin)}&parentUrl=${encodeURIComponent(parentUrl)}&icon=${encodeURIComponent(iconUrl)}`;
